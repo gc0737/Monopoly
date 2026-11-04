@@ -1,0 +1,9 @@
+[gd_scene format=3 uid="uid://bjus1r6nbf7n1"]
+
+[ext_resource type="Texture2D" uid="uid://dtfyk7vidqj72" path="res://assets/logo/SDEV265-OPOLY.png" id="1_x7xp2"]
+
+[node name="SDEV265_logo" type="Node2D" unique_id=187808643]
+
+[node name="logo" type="Sprite2D" parent="." unique_id=1498215558]
+position = Vector2(2, 15)
+texture = ExtResource("1_x7xp2")

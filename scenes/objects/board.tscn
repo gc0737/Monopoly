@@ -1,0 +1,10 @@
+[gd_scene format=3 uid="uid://k5ck30nr0rqp"]
+
+[ext_resource type="Texture2D" uid="uid://cihe7i0fwrs73" path="res://assets/board/monopoly_board1.png" id="1_mch7d"]
+
+[node name="Board" type="Node2D" unique_id=68322557]
+
+[node name="board" type="Sprite2D" parent="." unique_id=1153363075]
+position = Vector2(640, 360)
+scale = Vector2(0.71700007, 0.71700007)
+texture = ExtResource("1_mch7d")

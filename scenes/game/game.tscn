@@ -7,6 +7,8 @@
 [ext_resource type="PackedScene" uid="uid://dldxfcjhrloqk" path="res://scenes/objects/token_2.tscn" id="4_5i0tg"]
 [ext_resource type="PackedScene" uid="uid://b5jq3g3lukcmm" path="res://scenes/objects/token_3.tscn" id="5_5i0tg"]
 [ext_resource type="PackedScene" uid="uid://becw3ub0ge88r" path="res://scenes/objects/token_4.tscn" id="6_bdhmt"]
+[ext_resource type="PackedScene" uid="uid://bhs7or41ckxg5" path="res://scenes/objects/hotels.tscn" id="8_2a8rs"]
+[ext_resource type="PackedScene" uid="uid://bgxqe4ip65yqc" path="res://scenes/objects/houses.tscn" id="9_4j704"]
 
 [node name="Game" type="Node2D" unique_id=2078789937]
 
@@ -37,3 +39,14 @@ scale = Vector2(0.82, 0.82)
 [node name="token_4" parent="." unique_id=784898117 instance=ExtResource("6_bdhmt")]
 position = Vector2(1450.9999, 320.99997)
 scale = Vector2(0.7133333, 0.7133333)
+
+[node name="hotels" parent="." unique_id=1555533549 instance=ExtResource("8_2a8rs")]
+offset_left = 992.0
+offset_right = 1295.0
+offset_bottom = 239.0
+
+[node name="houses" parent="." unique_id=1696108350 instance=ExtResource("9_4j704")]
+offset_left = 992.0
+offset_top = 208.0
+offset_right = 1292.0
+offset_bottom = 401.0

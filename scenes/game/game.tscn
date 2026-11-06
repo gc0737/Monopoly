@@ -25,6 +25,9 @@ scale = Vector2(3.54, 3.73)
 [node name="Dice" parent="." unique_id=1045027224 instance=ExtResource("2_kelw5")]
 position = Vector2(1448, 176)
 
+[node name="Dice2" parent="." unique_id=1696079679 instance=ExtResource("2_kelw5")]
+position = Vector2(1512, 176)
+
 [node name="token_1" parent="." unique_id=1983334311 instance=ExtResource("3_lfrn8")]
 position = Vector2(2190, 294)
 

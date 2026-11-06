@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://k5ck30nr0rqp"]
 
-[ext_resource type="Texture2D" uid="uid://cihe7i0fwrs73" path="res://assets/board/monopoly_board1.png" id="1_mch7d"]
+[ext_resource type="Texture2D" uid="uid://da8mild4ygi7v" path="res://assets/board/monopoly_board1.png" id="1_mch7d"]
 
 [node name="Board" type="Node2D" unique_id=68322557]
 

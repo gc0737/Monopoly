@@ -5,6 +5,6 @@
 [node name="Board" type="Node2D" unique_id=68322557]
 
 [node name="board" type="Sprite2D" parent="." unique_id=1153363075]
-position = Vector2(640, 360)
-scale = Vector2(0.71700007, 0.71700007)
+position = Vector2(639.25, 360.00003)
+scale = Vector2(0.7185, 0.71999997)
 texture = ExtResource("1_mch7d")

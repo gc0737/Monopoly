@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://dejjsy6qr0335"]
+
+[ext_resource type="Texture2D" uid="uid://dbfdcnannpsjq" path="res://assets/board/wood.png" id="1_7vqcc"]
+
+[node name="table" type="Sprite2D" unique_id=1235757336]
+texture = ExtResource("1_7vqcc")

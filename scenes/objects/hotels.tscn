@@ -1,8 +1,8 @@
 [gd_scene format=3 uid="uid://bhs7or41ckxg5"]
 
-[ext_resource type="Texture2D" uid="uid://cyrsp1g7voxtp" path="res://assets/pieces/hotels.png" id="1_c7hxq"]
-[ext_resource type="Texture2D" uid="uid://byx567krflomx" path="res://assets/pieces/hotels_pressed.png" id="2_govhh"]
-[ext_resource type="Texture2D" uid="uid://bb1one0xseq08" path="res://assets/pieces/hotels_hover.png" id="3_1u6a8"]
+[ext_resource type="Texture2D" uid="uid://cyrsp1g7voxtp" path="res://assets/pieces/hotel/hotels.png" id="1_c7hxq"]
+[ext_resource type="Texture2D" uid="uid://byx567krflomx" path="res://assets/pieces/hotel/hotels_pressed.png" id="2_govhh"]
+[ext_resource type="Texture2D" uid="uid://bb1one0xseq08" path="res://assets/pieces/hotel/hotels_hover.png" id="3_1u6a8"]
 
 [node name="hotels" type="TextureButton" unique_id=1555533549]
 offset_right = 40.0

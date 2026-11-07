@@ -1,8 +1,8 @@
 [gd_scene format=3 uid="uid://cj6cs6j6b5h2q"]
 
-[ext_resource type="Texture2D" uid="uid://cgsmw3p8lkbb7" path="res://assets/pieces/token_4.png" id="1_f6vuw"]
-[ext_resource type="Texture2D" uid="uid://daohxw1deg1ot" path="res://assets/pieces/token_4_pressed.png" id="2_6jmh3"]
-[ext_resource type="Texture2D" uid="uid://cqdywdtvt1ecn" path="res://assets/pieces/token_4_hover.png" id="3_2yysk"]
+[ext_resource type="Texture2D" uid="uid://cgsmw3p8lkbb7" path="res://assets/pieces/tokens/token_4.png" id="1_f6vuw"]
+[ext_resource type="Texture2D" uid="uid://daohxw1deg1ot" path="res://assets/pieces/tokens/token_4_pressed.png" id="2_6jmh3"]
+[ext_resource type="Texture2D" uid="uid://cqdywdtvt1ecn" path="res://assets/pieces/tokens/token_4_hover.png" id="3_2yysk"]
 
 [node name="token_4_btn" type="TextureButton" unique_id=562894976]
 offset_right = 40.0

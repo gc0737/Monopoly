@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://dldxfcjhrloqk"]
 
-[ext_resource type="Texture2D" uid="uid://b8xl33444dvkx" path="res://assets/pieces/token_2.png" id="1_be4cl"]
+[ext_resource type="Texture2D" uid="uid://b8xl33444dvkx" path="res://assets/pieces/tokens/token_2.png" id="1_be4cl"]
 
 [node name="token_2" type="Sprite2D" unique_id=2138378224]
 position = Vector2(1.4305115e-06, -1.4305115e-06)

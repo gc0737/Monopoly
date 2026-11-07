@@ -1,9 +1,0 @@
-[gd_scene format=3 uid="uid://h470et2outsi"]
-
-[sub_resource type="CompressedTexture2D" id="CompressedTexture2D_qok8c"]
-load_path = "res://.godot/imported/piece_1.png-fa9a4908108c4a2014570fd1d3eca7d4.ctex"
-
-[node name="piece_1" type="Node2D" unique_id=501141046]
-
-[node name="Piece1" type="Sprite2D" parent="." unique_id=168630578]
-texture = SubResource("CompressedTexture2D_qok8c")

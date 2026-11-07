@@ -1,8 +1,8 @@
 [gd_scene format=3 uid="uid://bgxqe4ip65yqc"]
 
-[ext_resource type="Texture2D" uid="uid://c5efu4wj44cy7" path="res://assets/pieces/houses.png" id="1_ueo0y"]
-[ext_resource type="Texture2D" uid="uid://cw5xeppj6bqni" path="res://assets/pieces/houses_pressed.png" id="2_wceuy"]
-[ext_resource type="Texture2D" uid="uid://devplsjtrmk0b" path="res://assets/pieces/houses_hover.png" id="3_cttvx"]
+[ext_resource type="Texture2D" uid="uid://c5efu4wj44cy7" path="res://assets/pieces/house/houses.png" id="1_ueo0y"]
+[ext_resource type="Texture2D" uid="uid://cw5xeppj6bqni" path="res://assets/pieces/house/houses_pressed.png" id="2_wceuy"]
+[ext_resource type="Texture2D" uid="uid://devplsjtrmk0b" path="res://assets/pieces/house/houses_hover.png" id="3_cttvx"]
 
 [node name="houses" type="TextureButton" unique_id=1696108350]
 offset_right = 40.0

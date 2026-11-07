@@ -1,7 +1,8 @@
 [gd_scene format=3 uid="uid://becw3ub0ge88r"]
 
-[ext_resource type="Texture2D" uid="uid://cgsmw3p8lkbb7" path="res://assets/pieces/token_4.png" id="1_u0fgg"]
+[ext_resource type="Texture2D" uid="uid://cgsmw3p8lkbb7" path="res://assets/pieces/tokens/token_4.png" id="1_u0fgg"]
 
 [node name="token_4" type="Sprite2D" unique_id=784898117]
-scale = Vector2(0.15333334, 0.15333334)
+position = Vector2(4.500001, -4.500001)
+scale = Vector2(0.18333334, 0.18333334)
 texture = ExtResource("1_u0fgg")

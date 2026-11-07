@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://bqhjlae476qao"]
 
-[ext_resource type="Texture2D" uid="uid://blc2yjaib627u" path="res://assets/pieces/dice_spritesheet.png" id="1_v1g3k"]
+[ext_resource type="Texture2D" uid="uid://blc2yjaib627u" path="res://assets/pieces/spritesheet/dice_spritesheet.png" id="1_v1g3k"]
 
 [sub_resource type="Animation" id="Animation_iibli"]
 resource_name = "1"

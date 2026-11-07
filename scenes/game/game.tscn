@@ -9,6 +9,7 @@
 [ext_resource type="PackedScene" uid="uid://becw3ub0ge88r" path="res://scenes/objects/token_4.tscn" id="6_bdhmt"]
 [ext_resource type="PackedScene" uid="uid://bhs7or41ckxg5" path="res://scenes/objects/hotels.tscn" id="8_2a8rs"]
 [ext_resource type="PackedScene" uid="uid://bgxqe4ip65yqc" path="res://scenes/objects/houses.tscn" id="9_4j704"]
+[ext_resource type="PackedScene" uid="uid://dublxdtwfsrt0" path="res://scenes/objects/community_card.tscn" id="10_4j704"]
 
 [node name="Game" type="Node2D" unique_id=2078789937]
 
@@ -17,31 +18,32 @@ position = Vector2(103.999985, 371)
 scale = Vector2(3.54, 3.73)
 
 [node name="table2" parent="." unique_id=1923345710 instance=ExtResource("1_bdhmt")]
-position = Vector2(1176.0001, 376)
+position = Vector2(1176, 368)
 scale = Vector2(3.54, 3.73)
 
 [node name="Board" parent="." unique_id=68322557 instance=ExtResource("1_sul5r")]
 
 [node name="Dice" parent="." unique_id=1045027224 instance=ExtResource("2_kelw5")]
-position = Vector2(1448, 176)
+position = Vector2(1048, 488)
 
 [node name="Dice2" parent="." unique_id=1696079679 instance=ExtResource("2_kelw5")]
-position = Vector2(1512, 176)
+position = Vector2(1112, 488)
 
 [node name="token_1" parent="." unique_id=1983334311 instance=ExtResource("3_lfrn8")]
-position = Vector2(2190, 294)
+position = Vector2(1212.25, 651.74994)
+scale = Vector2(0.29166642, 0.29166642)
 
 [node name="token_2" parent="." unique_id=2138378224 instance=ExtResource("4_5i0tg")]
-position = Vector2(1911.0001, 309.00003)
-scale = Vector2(0.8466667, 0.8466667)
+position = Vector2(1146, 654)
+scale = Vector2(0.1999997, 0.1999997)
 
 [node name="token_3" parent="." unique_id=1864065134 instance=ExtResource("5_5i0tg")]
-position = Vector2(1699, 305)
-scale = Vector2(0.82, 0.82)
+position = Vector2(1096, 656)
+scale = Vector2(0.18666679, 0.18666679)
 
 [node name="token_4" parent="." unique_id=784898117 instance=ExtResource("6_bdhmt")]
-position = Vector2(1450.9999, 320.99997)
-scale = Vector2(0.7133333, 0.7133333)
+position = Vector2(1048, 656)
+scale = Vector2(0.15333349, 0.15333349)
 
 [node name="hotels" parent="." unique_id=1555533549 instance=ExtResource("8_2a8rs")]
 offset_left = 992.0
@@ -53,3 +55,9 @@ offset_left = 992.0
 offset_top = 208.0
 offset_right = 1292.0
 offset_bottom = 401.0
+
+[node name="community_card" parent="." unique_id=906161647 instance=ExtResource("10_4j704")]
+offset_left = 408.0
+offset_top = 480.0
+offset_right = 623.0
+offset_bottom = 580.0

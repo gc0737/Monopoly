@@ -1,0 +1,12 @@
+[gd_scene format=3 uid="uid://cql82hd16rev0"]
+
+[ext_resource type="Texture2D" uid="uid://xrwv6qdumk2p" path="res://assets/pieces/token_3.png" id="1_0h1qo"]
+[ext_resource type="Texture2D" uid="uid://c4a17elxtj1t2" path="res://assets/pieces/token_3_pressed.png" id="2_d1jw7"]
+[ext_resource type="Texture2D" uid="uid://bqfvyxy5glyne" path="res://assets/pieces/token_3_hover.png" id="3_3quxv"]
+
+[node name="token_3_btn" type="TextureButton" unique_id=1974798281]
+offset_right = 40.0
+offset_bottom = 40.0
+texture_normal = ExtResource("1_0h1qo")
+texture_pressed = ExtResource("2_d1jw7")
+texture_hover = ExtResource("3_3quxv")

@@ -1,10 +1,10 @@
 [gd_scene format=3 uid="uid://ck0pk1f2o3hwr"]
 
 [ext_resource type="Texture2D" uid="uid://3f4l3m03ap1p" path="res://assets/board/wood_1.png" id="1_ll27a"]
-[ext_resource type="PackedScene" uid="uid://doow0nxh6rwvt" path="res://scenes/objects/token_2_btn.tscn" id="2_soo7c"]
-[ext_resource type="PackedScene" uid="uid://cql82hd16rev0" path="res://scenes/objects/token_3_btn.tscn" id="3_w85p6"]
-[ext_resource type="PackedScene" uid="uid://cj6cs6j6b5h2q" path="res://scenes/objects/token_4_btn.tscn" id="4_d6f7d"]
-[ext_resource type="PackedScene" uid="uid://cfqmh83575wan" path="res://scenes/objects/token_1_btn.tscn" id="5_nr0a8"]
+[ext_resource type="PackedScene" uid="uid://doow0nxh6rwvt" path="res://scenes/objects/tokens/token_2_btn.tscn" id="2_soo7c"]
+[ext_resource type="PackedScene" uid="uid://cql82hd16rev0" path="res://scenes/objects/tokens/token_3_btn.tscn" id="3_w85p6"]
+[ext_resource type="PackedScene" uid="uid://cj6cs6j6b5h2q" path="res://scenes/objects/tokens/token_4_btn.tscn" id="4_d6f7d"]
+[ext_resource type="PackedScene" uid="uid://cfqmh83575wan" path="res://scenes/objects/tokens/token_1_btn.tscn" id="5_nr0a8"]
 [ext_resource type="PackedScene" uid="uid://brqsqv3movyph" path="res://scenes/objects/logo.tscn" id="6_a3fna"]
 
 [node name="title" type="Sprite2D" unique_id=1502134787]

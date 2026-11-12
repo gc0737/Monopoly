@@ -5,9 +5,12 @@
 
 [node name="GameplayUI" type="Control" unique_id=284897074]
 layout_mode = 3
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
+anchor_top = 0.011000001
+anchor_right = 0.2
+anchor_bottom = 0.37800002
+offset_top = -7.9200006
+offset_right = 8.0
+offset_bottom = -0.16000366
 grow_horizontal = 2
 grow_vertical = 2
 theme = ExtResource("1_hkuw1")
@@ -17,15 +20,78 @@ layout_mode = 0
 offset_right = 264.0
 offset_bottom = 272.0
 
-[node name="Text" type="TextEdit" parent="." unique_id=1779689873]
+[node name="Amount_txt" type="Label" parent="." unique_id=1203242334]
 layout_mode = 0
-offset_left = 24.0
-offset_top = 24.0
-offset_right = 240.0
-offset_bottom = 240.0
+offset_left = 16.0
+offset_top = 16.0
+offset_right = 174.0
+offset_bottom = 72.0
 theme_override_fonts/font = ExtResource("2_5tr3c")
-theme_override_font_sizes/font_size = 40
-text = "Amount: $0
-Houses: 0
-Hotels: 0
-Properties: 0"
+theme_override_font_sizes/font_size = 50
+text = "Amount:"
+
+[node name="Amount_num" type="Label" parent="Amount_txt" unique_id=875105411]
+layout_mode = 0
+offset_left = 168.0
+offset_right = 232.0
+offset_bottom = 56.0
+theme_override_fonts/font = ExtResource("2_5tr3c")
+theme_override_font_sizes/font_size = 50
+text = "0"
+
+[node name="Houses_txt" type="Label" parent="." unique_id=1836685979]
+layout_mode = 0
+offset_left = 16.0
+offset_top = 80.0
+offset_right = 174.0
+offset_bottom = 136.0
+theme_override_fonts/font = ExtResource("2_5tr3c")
+theme_override_font_sizes/font_size = 50
+text = "Houses:"
+
+[node name="Houses_num" type="Label" parent="Houses_txt" unique_id=1327657014]
+layout_mode = 0
+offset_left = 168.0
+offset_right = 232.0
+offset_bottom = 56.0
+theme_override_fonts/font = ExtResource("2_5tr3c")
+theme_override_font_sizes/font_size = 50
+text = "0"
+
+[node name="Hotels_txt" type="Label" parent="." unique_id=1414884955]
+layout_mode = 0
+offset_left = 16.0
+offset_top = 144.0
+offset_right = 174.0
+offset_bottom = 200.0
+theme_override_fonts/font = ExtResource("2_5tr3c")
+theme_override_font_sizes/font_size = 50
+text = "Hotels:"
+
+[node name="Hotels_num" type="Label" parent="Hotels_txt" unique_id=1106913303]
+layout_mode = 0
+offset_left = 168.0
+offset_right = 232.0
+offset_bottom = 56.0
+theme_override_fonts/font = ExtResource("2_5tr3c")
+theme_override_font_sizes/font_size = 50
+text = "0"
+
+[node name="Properties" type="Label" parent="." unique_id=1654084112]
+layout_mode = 0
+offset_left = 16.0
+offset_top = 200.0
+offset_right = 174.0
+offset_bottom = 256.0
+theme_override_fonts/font = ExtResource("2_5tr3c")
+theme_override_font_sizes/font_size = 50
+text = "Properties:"
+
+[node name="Properties_num" type="Label" parent="Properties" unique_id=1106076245]
+layout_mode = 0
+offset_left = 200.0
+offset_right = 264.0
+offset_bottom = 56.0
+theme_override_fonts/font = ExtResource("2_5tr3c")
+theme_override_font_sizes/font_size = 50
+text = "0"

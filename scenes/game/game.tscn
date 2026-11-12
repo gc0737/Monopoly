@@ -8,9 +8,13 @@
 [ext_resource type="PackedScene" uid="uid://b5jq3g3lukcmm" path="res://scenes/objects/tokens/token_3.tscn" id="5_5i0tg"]
 [ext_resource type="PackedScene" uid="uid://becw3ub0ge88r" path="res://scenes/objects/tokens/token_4.tscn" id="6_bdhmt"]
 [ext_resource type="PackedScene" uid="uid://bhs7or41ckxg5" path="res://scenes/objects/hotels.tscn" id="8_2a8rs"]
+[ext_resource type="PackedScene" uid="uid://b5ukgmlhhru28" path="res://scenes/objects/UI/gameplay_ui.tscn" id="8_otnwt"]
+[ext_resource type="PackedScene" uid="uid://dclh6aykjhs52" path="res://scenes/objects/buttons/sell.tscn" id="9_3xj4h"]
 [ext_resource type="PackedScene" uid="uid://bgxqe4ip65yqc" path="res://scenes/objects/houses.tscn" id="9_4j704"]
 [ext_resource type="PackedScene" uid="uid://dublxdtwfsrt0" path="res://scenes/objects/buttons/community_card_btn.tscn" id="10_4j704"]
+[ext_resource type="PackedScene" uid="uid://cqncsdfs8n3ex" path="res://scenes/objects/buttons/pay.tscn" id="10_5v6r0"]
 [ext_resource type="PackedScene" uid="uid://brqsqv3movyph" path="res://scenes/objects/logo.tscn" id="11_kp23o"]
+[ext_resource type="PackedScene" uid="uid://cnfsfxawdn7ov" path="res://scenes/objects/buttons/buy.tscn" id="11_uyinl"]
 
 [node name="Game" type="Node2D" unique_id=2078789937]
 
@@ -29,22 +33,6 @@ position = Vector2(1048, 488)
 
 [node name="Dice2" parent="." unique_id=1696079679 instance=ExtResource("2_kelw5")]
 position = Vector2(1112, 488)
-
-[node name="token_1" parent="." unique_id=1983334311 instance=ExtResource("3_lfrn8")]
-position = Vector2(1212.25, 651.74994)
-scale = Vector2(0.29166642, 0.29166642)
-
-[node name="token_2" parent="." unique_id=2138378224 instance=ExtResource("4_5i0tg")]
-position = Vector2(1146, 654)
-scale = Vector2(0.1999997, 0.1999997)
-
-[node name="token_3" parent="." unique_id=1864065134 instance=ExtResource("5_5i0tg")]
-position = Vector2(1096, 656)
-scale = Vector2(0.18666679, 0.18666679)
-
-[node name="token_4" parent="." unique_id=784898117 instance=ExtResource("6_bdhmt")]
-position = Vector2(1040.0001, 656.00006)
-scale = Vector2(0.21000025, 0.21000025)
 
 [node name="hotels" parent="." unique_id=1555533549 instance=ExtResource("8_2a8rs")]
 offset_left = 992.0
@@ -66,3 +54,45 @@ offset_bottom = 580.0
 [node name="logo" parent="." unique_id=1477832261 instance=ExtResource("11_kp23o")]
 position = Vector2(640, 336)
 scale = Vector2(0.551948, 0.5519481)
+
+[node name="GameplayUI" parent="." unique_id=284897074 instance=ExtResource("8_otnwt")]
+offset_left = 8.0
+offset_top = 48.0
+offset_right = 8.0
+offset_bottom = 48.0
+
+[node name="sell" parent="." unique_id=858086788 instance=ExtResource("9_3xj4h")]
+offset_left = -400.0
+offset_top = 88.0
+offset_right = -160.0
+offset_bottom = 152.0
+
+[node name="pay" parent="." unique_id=745863746 instance=ExtResource("10_5v6r0")]
+offset_left = -400.0
+offset_top = 168.0
+offset_right = -160.0
+offset_bottom = 232.0
+
+[node name="buy" parent="." unique_id=1066680588 instance=ExtResource("11_uyinl")]
+offset_left = -400.0
+offset_top = 8.0
+offset_right = -160.0
+offset_bottom = 72.0
+
+[node name="Tokens" type="Node" parent="." unique_id=668043844]
+
+[node name="token_1" parent="Tokens" unique_id=1983334311 instance=ExtResource("3_lfrn8")]
+position = Vector2(1212.25, 651.74994)
+scale = Vector2(0.29166642, 0.29166642)
+
+[node name="token_2" parent="Tokens" unique_id=2138378224 instance=ExtResource("4_5i0tg")]
+position = Vector2(1146, 654)
+scale = Vector2(0.1999997, 0.1999997)
+
+[node name="token_3" parent="Tokens" unique_id=1864065134 instance=ExtResource("5_5i0tg")]
+position = Vector2(1096, 656)
+scale = Vector2(0.18666679, 0.18666679)
+
+[node name="token_4" parent="Tokens" unique_id=784898117 instance=ExtResource("6_bdhmt")]
+position = Vector2(1040.0001, 656.00006)
+scale = Vector2(0.21000025, 0.21000025)

@@ -1,0 +1,31 @@
+[gd_scene format=3 uid="uid://b5ukgmlhhru28"]
+
+[ext_resource type="Theme" uid="uid://cxv50f8n68uuc" path="res://assets/UI/styles/base_theme.tres" id="1_hkuw1"]
+[ext_resource type="FontFile" uid="uid://747xwjrgdtkv" path="res://assets/text/MONOPOLY_INLINE.ttf" id="2_5tr3c"]
+
+[node name="GameplayUI" type="Control" unique_id=284897074]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("1_hkuw1")
+
+[node name="Panel" type="Panel" parent="." unique_id=1980143303]
+layout_mode = 0
+offset_right = 264.0
+offset_bottom = 272.0
+
+[node name="Text" type="TextEdit" parent="." unique_id=1779689873]
+layout_mode = 0
+offset_left = 24.0
+offset_top = 24.0
+offset_right = 240.0
+offset_bottom = 240.0
+theme_override_fonts/font = ExtResource("2_5tr3c")
+theme_override_font_sizes/font_size = 40
+text = "Amount: $0
+Houses: 0
+Hotels: 0
+Properties: 0"

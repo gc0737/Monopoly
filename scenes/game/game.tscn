@@ -15,6 +15,7 @@
 [ext_resource type="PackedScene" uid="uid://cqncsdfs8n3ex" path="res://scenes/objects/buttons/pay.tscn" id="10_5v6r0"]
 [ext_resource type="PackedScene" uid="uid://brqsqv3movyph" path="res://scenes/objects/logo.tscn" id="11_kp23o"]
 [ext_resource type="PackedScene" uid="uid://cnfsfxawdn7ov" path="res://scenes/objects/buttons/buy.tscn" id="11_uyinl"]
+[ext_resource type="PackedScene" uid="uid://cfn7032fcfkkj" path="res://scenes/objects/buttons/chance_btn.tscn" id="16_3xj4h"]
 
 [node name="Game" type="Node2D" unique_id=2078789937]
 
@@ -96,3 +97,9 @@ scale = Vector2(0.18666679, 0.18666679)
 [node name="token_4" parent="Tokens" unique_id=784898117 instance=ExtResource("6_bdhmt")]
 position = Vector2(1040.0001, 656.00006)
 scale = Vector2(0.21000025, 0.21000025)
+
+[node name="chance_btn" parent="." unique_id=1275208708 instance=ExtResource("16_3xj4h")]
+offset_left = 656.0
+offset_top = 136.0
+offset_right = 871.0
+offset_bottom = 236.0

@@ -3,6 +3,7 @@
 [ext_resource type="Texture2D" uid="uid://c5efu4wj44cy7" path="res://assets/pieces/house/houses.png" id="1_ueo0y"]
 [ext_resource type="Texture2D" uid="uid://cw5xeppj6bqni" path="res://assets/pieces/house/houses_pressed.png" id="2_wceuy"]
 [ext_resource type="Texture2D" uid="uid://devplsjtrmk0b" path="res://assets/pieces/house/houses_hover.png" id="3_cttvx"]
+[ext_resource type="Texture2D" uid="uid://xue1wprdrqac" path="res://assets/pieces/house/houses_disabled.png" id="4_8fjlt"]
 
 [node name="houses" type="TextureButton" unique_id=1696108350]
 offset_right = 40.0
@@ -10,3 +11,4 @@ offset_bottom = 40.0
 texture_normal = ExtResource("1_ueo0y")
 texture_pressed = ExtResource("2_wceuy")
 texture_hover = ExtResource("3_cttvx")
+texture_disabled = ExtResource("4_8fjlt")

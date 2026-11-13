@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://crx0j8q82ihyf"]
 
-[ext_resource type="Texture2D" uid="uid://bh5wrs08d8vf2" path="res://assets/pieces/house_marker.png" id="1_03e0u"]
+[ext_resource type="Texture2D" uid="uid://bh5wrs08d8vf2" path="res://assets/pieces/house/house_marker.png" id="1_03e0u"]
 
 [node name="house_marker" type="Sprite2D" unique_id=2009974623]
 texture = ExtResource("1_03e0u")

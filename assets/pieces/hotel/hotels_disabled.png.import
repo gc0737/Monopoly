@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bb5n0424s0sd5"
-path="res://.godot/imported/hotel_marker.png-302d774b6fc06d06f552f0764eca0bad.ctex"
+uid="uid://cqb3xes4w552y"
+path="res://.godot/imported/hotels_disabled.png-876fcebd6f8526806bd2419005c22b8a.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/pieces/hotel_marker.png"
-dest_files=["res://.godot/imported/hotel_marker.png-302d774b6fc06d06f552f0764eca0bad.ctex"]
+source_file="res://assets/pieces/hotel/hotels_disabled.png"
+dest_files=["res://.godot/imported/hotels_disabled.png-876fcebd6f8526806bd2419005c22b8a.ctex"]
 
 [params]
 

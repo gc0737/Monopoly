@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bh5wrs08d8vf2"
-path="res://.godot/imported/house_marker.png-ecd11ef9f76be7d7deaecaa62185f3b2.ctex"
+uid="uid://xue1wprdrqac"
+path="res://.godot/imported/houses_disabled.png-e44269984d2e7f620d48ae0843f26804.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/pieces/house_marker.png"
-dest_files=["res://.godot/imported/house_marker.png-ecd11ef9f76be7d7deaecaa62185f3b2.ctex"]
+source_file="res://assets/pieces/house/houses_disabled.png"
+dest_files=["res://.godot/imported/houses_disabled.png-e44269984d2e7f620d48ae0843f26804.ctex"]
 
 [params]
 

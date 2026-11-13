@@ -3,6 +3,7 @@
 [ext_resource type="Texture2D" uid="uid://cyrsp1g7voxtp" path="res://assets/pieces/hotel/hotels.png" id="1_c7hxq"]
 [ext_resource type="Texture2D" uid="uid://byx567krflomx" path="res://assets/pieces/hotel/hotels_pressed.png" id="2_govhh"]
 [ext_resource type="Texture2D" uid="uid://bb1one0xseq08" path="res://assets/pieces/hotel/hotels_hover.png" id="3_1u6a8"]
+[ext_resource type="Texture2D" uid="uid://cqb3xes4w552y" path="res://assets/pieces/hotel/hotels_disabled.png" id="4_gdpdt"]
 
 [node name="hotels" type="TextureButton" unique_id=1555533549]
 offset_right = 40.0
@@ -10,3 +11,4 @@ offset_bottom = 40.0
 texture_normal = ExtResource("1_c7hxq")
 texture_pressed = ExtResource("2_govhh")
 texture_hover = ExtResource("3_1u6a8")
+texture_disabled = ExtResource("4_gdpdt")

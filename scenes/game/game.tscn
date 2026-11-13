@@ -17,6 +17,8 @@
 [ext_resource type="PackedScene" uid="uid://brqsqv3movyph" path="res://scenes/objects/logo.tscn" id="11_kp23o"]
 [ext_resource type="PackedScene" uid="uid://cnfsfxawdn7ov" path="res://scenes/objects/buttons/buy.tscn" id="11_uyinl"]
 [ext_resource type="PackedScene" uid="uid://cfn7032fcfkkj" path="res://scenes/objects/buttons/chance_btn.tscn" id="16_3xj4h"]
+[ext_resource type="PackedScene" uid="uid://1g62jc6wxryg" path="res://scenes/objects/hotel_marker.tscn" id="18_10c2w"]
+[ext_resource type="PackedScene" uid="uid://crx0j8q82ihyf" path="res://scenes/objects/house_marker.tscn" id="19_pg2xm"]
 
 [node name="Game" type="Node2D" unique_id=2078789937]
 
@@ -43,7 +45,6 @@ scale = Vector2(0.551948, 0.5519481)
 [node name="GameplayUI" parent="." unique_id=284897074 instance=ExtResource("8_otnwt")]
 offset_left = 8.0
 offset_top = 48.0
-offset_right = 8.0
 offset_bottom = 48.0
 
 [node name="Buttons" type="Node" parent="." unique_id=101024413]
@@ -112,3 +113,11 @@ scale = Vector2(0.18666679, 0.18666679)
 [node name="token_4" parent="Tokens" unique_id=784898117 instance=ExtResource("6_bdhmt")]
 position = Vector2(1040.0001, 656.00006)
 scale = Vector2(0.21000025, 0.21000025)
+
+[node name="Markers" type="Node" parent="." unique_id=711517485]
+
+[node name="hotel_marker" parent="Markers" unique_id=2009974623 instance=ExtResource("18_10c2w")]
+position = Vector2(-104, 16)
+
+[node name="house_marker" parent="Markers" unique_id=767114684 instance=ExtResource("19_pg2xm")]
+position = Vector2(-120, 16)

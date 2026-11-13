@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://1g62jc6wxryg"]
+
+[ext_resource type="Texture2D" uid="uid://bb5n0424s0sd5" path="res://assets/pieces/hotel_marker.png" id="1_7ykln"]
+
+[node name="hotel_marker" type="Sprite2D" unique_id=2009974623]
+texture = ExtResource("1_7ykln")

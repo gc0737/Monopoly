@@ -2,13 +2,13 @@
 
 [ext_resource type="FontFile" uid="uid://747xwjrgdtkv" path="res://assets/text/MONOPOLY_INLINE.ttf" id="1_biusa"]
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_r3v42"]
-bg_color = Color(0.27882627, 0.25709864, 0.21481311, 1)
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_biusa"]
+bg_color = Color(0.3372549, 0.1764706, 0.019607844, 1)
 border_width_left = 4
 border_width_top = 4
 border_width_right = 4
 border_width_bottom = 4
-border_color = Color(0.6040371, 0.54364526, 0.5112206, 1)
+border_color = Color(0.87058824, 0.74509805, 0.6509804, 1)
 corner_radius_top_left = 10
 corner_radius_top_right = 10
 corner_radius_bottom_right = 10
@@ -43,7 +43,7 @@ corner_radius_bottom_left = 10
 default_font = ExtResource("1_biusa")
 Button/styles/disabled = null
 Button/styles/disabled_mirrored = null
-Button/styles/hover = SubResource("StyleBoxFlat_r3v42")
+Button/styles/hover = SubResource("StyleBoxFlat_biusa")
 Button/styles/normal = SubResource("StyleBoxFlat_ibjym")
 Button/styles/pressed = SubResource("StyleBoxFlat_jrdhs")
 

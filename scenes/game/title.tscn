@@ -7,6 +7,7 @@
 [ext_resource type="PackedScene" uid="uid://cj6cs6j6b5h2q" path="res://scenes/objects/tokens/token_4_btn.tscn" id="4_d6f7d"]
 [ext_resource type="PackedScene" uid="uid://cfqmh83575wan" path="res://scenes/objects/tokens/token_1_btn.tscn" id="5_nr0a8"]
 [ext_resource type="PackedScene" uid="uid://brqsqv3movyph" path="res://scenes/objects/logo.tscn" id="6_a3fna"]
+[ext_resource type="Script" uid="uid://c8yt8awo522k1" path="res://MultiplayerControl.cs" id="7_a3fna"]
 [ext_resource type="PackedScene" uid="uid://csvooqjbrf1vy" path="res://scenes/objects/buttons/host.tscn" id="8_nr0a8"]
 [ext_resource type="PackedScene" uid="uid://cyibkhdoi1gwr" path="res://scenes/objects/buttons/join.tscn" id="9_a3fna"]
 [ext_resource type="FontFile" uid="uid://747xwjrgdtkv" path="res://assets/text/MONOPOLY_INLINE.ttf" id="10_nr0a8"]
@@ -22,13 +23,6 @@ offset_left = -576.0
 offset_top = -120.0
 offset_right = -276.0
 offset_bottom = 180.0
-
-[node name="start" parent="title/token_1_btn" unique_id=858086788 instance=ExtResource("3_d6f7d")]
-layout_mode = 0
-offset_left = 456.0
-offset_top = 320.0
-offset_right = 696.0
-offset_bottom = 384.0
 
 [node name="token_2_btn" parent="title" unique_id=1771841264 instance=ExtResource("2_soo7c")]
 offset_left = -280.0
@@ -51,29 +45,51 @@ offset_bottom = 172.0
 [node name="logo" parent="title" unique_id=1802331622 instance=ExtResource("6_a3fna")]
 position = Vector2(0, -232)
 
-[node name="host" parent="." unique_id=1286401814 instance=ExtResource("8_nr0a8")]
+[node name="MultiplayerControl" type="Control" parent="." unique_id=407373348]
+layout_mode = 3
+anchors_preset = 0
+offset_right = 40.0
+offset_bottom = 40.0
+script = ExtResource("7_a3fna")
+
+[node name="host" parent="MultiplayerControl" unique_id=1286401814 instance=ExtResource("8_nr0a8")]
+layout_mode = 0
 offset_left = 704.0
 offset_top = 640.0
 offset_right = 944.0
 offset_bottom = 704.0
 
-[node name="join" parent="." unique_id=929831616 instance=ExtResource("9_a3fna")]
+[node name="join" parent="MultiplayerControl" unique_id=929831616 instance=ExtResource("9_a3fna")]
+layout_mode = 0
 offset_left = 336.0
 offset_top = 640.0
 offset_right = 576.0
 offset_bottom = 704.0
 
-[node name="LineEdit" type="LineEdit" parent="." unique_id=229999642]
+[node name="start" parent="MultiplayerControl" unique_id=858086788 instance=ExtResource("3_d6f7d")]
+layout_mode = 0
+offset_left = 520.0
+offset_top = 560.0
+offset_right = 760.0
+offset_bottom = 624.0
+
+[node name="LineEdit" type="LineEdit" parent="MultiplayerControl" unique_id=229999642]
+layout_mode = 0
 offset_left = 424.0
 offset_top = 496.0
 offset_right = 856.0
 offset_bottom = 551.0
 
-[node name="Label" type="Label" parent="." unique_id=36789860]
+[node name="Name" type="Label" parent="MultiplayerControl" unique_id=36789860]
+layout_mode = 0
 offset_left = 352.0
 offset_top = 504.0
-offset_right = 408.0
+offset_right = 421.0
 offset_bottom = 543.0
 theme_override_fonts/font = ExtResource("10_nr0a8")
 theme_override_font_sizes/font_size = 30
 text = "Name"
+
+[connection signal="button_down" from="MultiplayerControl/host" to="MultiplayerControl" method="_on_host_button_down"]
+[connection signal="button_down" from="MultiplayerControl/join" to="MultiplayerControl" method="_on_join_button_down"]
+[connection signal="button_down" from="MultiplayerControl/start" to="MultiplayerControl" method="_on_start_button_down"]

@@ -1,0 +1,22 @@
+using System.Collections.Generic;
+
+public class Board 
+{
+    private List<Tile> _squares = new List<Tile>();
+
+    public Board() 
+    {
+        InitializeBoard();
+    }
+
+    private void InitializeBoard() 
+    {
+        _squares.Add(new ActionTile("Go", TileType.Go));
+        _squares.Add(new PropertyTile("Mediterranean Avenue", 60, 2, ColorGroup.Brown));
+    }
+
+    public Tile GetSquareAt(int position) 
+    {
+        return _squares[position % _squares.Count];
+    }
+}

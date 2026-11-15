@@ -6,10 +6,10 @@
             "type": "coreclr",
             "request": "launch",
             "preLaunchTask": "build",
-            "program": "C:\\Users\\Administrator\\Downloads\\Godot_v4.7.2-stable_mono_win64\\Godot_v4.7.2-stable_mono_win64",
-            "args": [],
+            "program": "C://Users//steve//Downloads//Godot_v4.7.2-stable_mono_win64//Godot_v4.7.2-stable_mono_win64.exe",
+            "args": ["--path", "${workspaceFolder}"],
             "cwd": "${workspaceFolder}",
-            "stopAtEntry": false,
+            "stopAtEntry": false
         }
     ]
 }

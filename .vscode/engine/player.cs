@@ -22,4 +22,4 @@ public class Player
     {
         Position = (Position + spaces) % totalBoardSize;
     }
-}
+} 

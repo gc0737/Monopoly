@@ -7,10 +7,10 @@
 [ext_resource type="PackedScene" uid="uid://cj6cs6j6b5h2q" path="res://scenes/objects/tokens/token_4_btn.tscn" id="4_d6f7d"]
 [ext_resource type="PackedScene" uid="uid://cfqmh83575wan" path="res://scenes/objects/tokens/token_1_btn.tscn" id="5_nr0a8"]
 [ext_resource type="PackedScene" uid="uid://brqsqv3movyph" path="res://scenes/objects/logo.tscn" id="6_a3fna"]
-[ext_resource type="Script" uid="uid://c8yt8awo522k1" path="res://MultiplayerControl.cs" id="7_a3fna"]
 [ext_resource type="PackedScene" uid="uid://csvooqjbrf1vy" path="res://scenes/objects/buttons/host.tscn" id="8_nr0a8"]
 [ext_resource type="PackedScene" uid="uid://cyibkhdoi1gwr" path="res://scenes/objects/buttons/join.tscn" id="9_a3fna"]
 [ext_resource type="FontFile" uid="uid://747xwjrgdtkv" path="res://assets/text/MONOPOLY_INLINE.ttf" id="10_nr0a8"]
+[ext_resource type="FontFile" uid="uid://dwv8mswev2w80" path="res://assets/text/Manbow Solid.otf" id="11_a3fna"]
 
 [node name="Title" type="Node2D" unique_id=1072375837]
 
@@ -50,7 +50,6 @@ layout_mode = 3
 anchors_preset = 0
 offset_right = 40.0
 offset_bottom = 40.0
-script = ExtResource("7_a3fna")
 
 [node name="host" parent="MultiplayerControl" unique_id=1286401814 instance=ExtResource("8_nr0a8")]
 layout_mode = 0
@@ -90,6 +89,32 @@ theme_override_fonts/font = ExtResource("10_nr0a8")
 theme_override_font_sizes/font_size = 30
 text = "Name"
 
-[connection signal="button_down" from="MultiplayerControl/host" to="MultiplayerControl" method="_on_host_button_down"]
-[connection signal="button_down" from="MultiplayerControl/join" to="MultiplayerControl" method="_on_join_button_down"]
-[connection signal="button_down" from="MultiplayerControl/start" to="MultiplayerControl" method="_on_start_button_down"]
+[node name="Hosting" type="Label" parent="." unique_id=851931126]
+offset_left = 1368.0
+offset_top = 8.0
+offset_right = 1863.0
+offset_bottom = 129.0
+theme_override_colors/font_color = Color(0.8137358, 0.6961102, 0.5993234, 1)
+theme_override_fonts/font = ExtResource("11_a3fna")
+theme_override_font_sizes/font_size = 100
+text = "Hosting..."
+
+[node name="Joining" type="Label" parent="." unique_id=345799015]
+offset_left = 1368.0
+offset_top = 128.0
+offset_right = 1939.0
+offset_bottom = 249.0
+theme_override_colors/font_color = Color(0.8137358, 0.6961102, 0.5993234, 1)
+theme_override_fonts/font = ExtResource("11_a3fna")
+theme_override_font_sizes/font_size = 100
+text = "Joining..."
+
+[node name="Game Joined" type="Label" parent="." unique_id=1798763201]
+offset_left = 1368.0
+offset_top = 240.0
+offset_right = 1939.0
+offset_bottom = 361.0
+theme_override_colors/font_color = Color(0.8137358, 0.6961102, 0.5993234, 1)
+theme_override_fonts/font = ExtResource("11_a3fna")
+theme_override_font_sizes/font_size = 100
+text = "Game Joined!"

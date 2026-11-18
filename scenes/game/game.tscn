@@ -149,3 +149,4 @@ BottomRight = NodePath("../BoardCorners/BottomRight")
 Tokens = [NodePath("../Tokens/token_1"), NodePath("../Tokens/token_2"), NodePath("../Tokens/token_3"), NodePath("../Tokens/token_4")]
 DiceOne = NodePath("../Dice")
 DiceTwo = NodePath("../Dice2")
+DiceFaces = Array[Texture2D]([null, null, null, null, null, null])

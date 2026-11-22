@@ -141,10 +141,16 @@ position = Vector2(941, 57)
 [node name="BottomRight" type="Marker2D" parent="BoardCorners" unique_id=192789064]
 position = Vector2(942, 659)
 
-[node name="BoardController" type="Node2D" parent="." unique_id=1147804255 node_paths=PackedStringArray("GO", "TopLeft", "TopRight", "BottomRight", "Tokens", "DiceOne", "DiceTwo")]
+[node name="BoardController" type="Node2D" parent="." unique_id=1147804255 node_paths=PackedStringArray("GO", "TopLeft", "TopRight", "BottomRight", "Tokens")]
 script = ExtResource("20_pg2xm")
 GO = NodePath("../BoardCorners/GO")
 TopLeft = NodePath("../BoardCorners/TopLeft")
 TopRight = NodePath("../BoardCorners/TopRight")
 BottomRight = NodePath("../BoardCorners/BottomRight")
 Tokens = [NodePath("../Tokens/token_1"), NodePath("../Tokens/token_2"), NodePath("../Tokens/token_3"), NodePath("../Tokens/token_4")]
+
+[node name="DiceRollScreen" parent="." unique_id=1250823742 instance=ExtResource("22_8b66f")]
+offset_left = -352.0
+offset_top = 336.0
+offset_right = -187.0
+offset_bottom = 396.0

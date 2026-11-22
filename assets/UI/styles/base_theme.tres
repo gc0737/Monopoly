@@ -13,4 +13,8 @@ corner_radius_bottom_right = 10
 corner_radius_bottom_left = 10
 
 [resource]
+Button/styles/disabled = null
+Button/styles/hover = null
+Button/styles/normal = null
+Button/styles/pressed = null
 Panel/styles/panel = SubResource("StyleBoxFlat_kaww1")

@@ -21,7 +21,9 @@ public enum ColorGroup
     Red, 
     Yellow, 
     Green, 
-    DarkBlue 
+    DarkBlue,
+    Railroad,
+    Utility
 }
 
 public abstract class Tile

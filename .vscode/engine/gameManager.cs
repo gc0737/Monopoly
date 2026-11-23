@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Runtime.InteropServices;
 
 //represents each state a turn can be in
 //NOTE FOR TEAMMATES: you should enable or disable buttons and show/hide modals based on OnPhaseChanged
@@ -45,15 +46,23 @@ public class GameManager
     public event Action<Player> OnPlayerSentToJail;//activates when a player is sent to jail (via go to jail tile, 3 doubles or a card)
     public event Action<Player> OnPlayerBankrupt; //activates when a players balance drops below $0; update UI/scoreboard to reflect the loss
 
+    //shuffled chance and community chest cards
     private Queue<Card> _chanceDeck;
     private Queue<Card> _communityChestDeck;
+
+    //random generator for shuffling card decks
     private readonly Random _rng = new Random();
+    //tracks back to back doubles rolls across a players turn (3 in a row = jail)
     private int _consecutiveDoublesCount = 0;
+    //tracks whether current roll was doubles so the player gets a bonus roll if they aren't in jail
     private bool _rolledDoublesThisTurn = false;
+    //standard monopoly board index for jail / just visiting
     private const int JailBoardIndex = 10;
 
+    //convenience property returning the active player or null if no players exist
     public Player CurrentPlayer => Players.Count > 0 ? Players[CurrentPlayerIndex] : null;
 
+    //initializes board, players, dice, card decks and puts the game into the first turns phase
     public GameManager(List<Player> players)
     {
         Board = new Board();
@@ -63,34 +72,45 @@ public class GameManager
         StartTurn();
     }
 
+    //updates currentPhase and notifies listeners (like gameController) so UI stays in sync
     private void SetPhase(TurnPhase newPhase)
     {
         CurrentPhase = newPhase;
         OnPhaseChanged?.Invoke(newPhase);
     }
 
+    //begins a turn for current player; jail choice if they're in jail-- otherwise we're waiting for a dice roll
     public void StartTurn()
     {
+        //need at least 2 players for an active turn loop
         if (Players.Count <= 1) return;
 
+        //reset per turn doubles flag at the start of each turn
         _rolledDoublesThisTurn = false;
         if (CurrentPlayer.IsInJail)
         {
             OnGameLog?.Invoke($"{CurrentPlayer.Name} is in Jail (Turns left: {CurrentPlayer.JailTurnsRemaining}).");
+            //NOTE: show JailChoiceModal with pay bill, use card and roll for doubles buttons
             SetPhase(TurnPhase.AwaitingJailChoice);
         }
         else
         {
+            //NOTE: enable rollButton so the player (or the bot) can roll
             SetPhase(TurnPhase.WaitingForRoll);
         }
     }
 
+    //rolls both dice, checks for 3 consecutive doubles, and moves the player if valid
+    //GODOT UI: hook RollButton.Pressed to this method
     public void RollAndMove()
     {
+        //guard against accidental double clicks during other turn phases
         if (CurrentPhase != TurnPhase.WaitingForRoll) return;
 
         Player player = CurrentPlayer;
         var (d1, d2) = Dice.Roll();
+
+        //remember if doubles were rolled so CompleteActionAndCheckTurn can grant an extra roll
         _rolledDoublesThisTurn = Dice.IsDoubles;
 
         if (Dice.IsDoubles)
@@ -98,6 +118,8 @@ public class GameManager
             _consecutiveDoublesCount++;
             OnGameLog?.Invoke($"{player.Name} rolled doubles ({d1}, {d2})! Streak: {_consecutiveDoublesCount}");
 
+
+            //rule: rolling doubles 3 times in a row immediately sends the player to jail
             if (_consecutiveDoublesCount >= 3)
             {
                 OnGameLog?.Invoke($"{player.Name} rolled 3 consecutive doubles and goes straight to Jail!");
@@ -108,13 +130,17 @@ public class GameManager
         }
         else
         {
+            //non doubles roll resets the doubles streak
             _consecutiveDoublesCount = 0;
             OnGameLog?.Invoke($"{player.Name} rolled {d1} + {d2} = {Dice.Total}.");
         }
 
+        //normal movement awards $200 if passing/landing on go
         ExecuteMovement(player, Dice.Total, awardGo: true);
     }
 
+    //resolves the players choice on BuyPropertyModal (true = try to buy, false = pass to auction)
+    //GODOT UI: call ResolvePropertyDecision (true) from Buy button and ResolvePropertyDecision (false) from Pass button
     public void ResolvePropertyDecision(bool buy)
     {
         if (CurrentPhase != TurnPhase.AwaitingPropertyDecision || PendingProperty == null) return;
@@ -124,6 +150,7 @@ public class GameManager
 
         if (buy && AttemptBuyProperty(CurrentPlayer, prop))
         {
+            //purchase successful - advance doubles / turn state
             CompleteActionAndCheckTurn();
             return;
         }
@@ -137,11 +164,14 @@ public class GameManager
             OnGameLog?.Invoke($"{CurrentPlayer.Name} passed on {prop.Name}. Starting auction...");
         }
 
+        //enter AwaitingAuction and notify UI so players can bid before the turn finishes
         PendingProperty = prop;
         SetPhase(TurnPhase.AwaitingAuction);
         OnAuctionStarted?.Invoke(prop);
     }
 
+    //completes an active auction and assigns the property if a valid winning bid was placed
+    //GODOT UI: call this from your AuctionModal's Confirm Winner button (or pass null/0 for no bids)
     public void FinalizeAuction(Player winner, PropertyTile property, int winningBid)
     {
         if (CurrentPhase != TurnPhase.AwaitingAuction) return;
@@ -164,10 +194,12 @@ public class GameManager
         CompleteActionAndCheckTurn();
     }
 
+    //decides whether the current player gets another roll (from doubles) or can end their turn
     private void CompleteActionAndCheckTurn()
     {
         if (Players.Count <= 1) return;
 
+        //being sent to jail immediately ends the current turn
         if (CurrentPlayer == null || CurrentPlayer.IsInJail)
         {
             EndTurn();
@@ -176,15 +208,19 @@ public class GameManager
 
         if (_rolledDoublesThisTurn)
         {
+            //reset flag for the upcoming bonus roll and return to WaitingForRoll
             OnGameLog?.Invoke($"{CurrentPlayer.Name} rolled doubles and gets another roll!");
             SetPhase(TurnPhase.WaitingForRoll);
         }
         else
         {
+            //NOTE: enable EndTurnButton (and allow property building/mortgaging) in TurnComplete
             SetPhase(TurnPhase.TurnComplete);
         }
     }
 
+    //advances CurrentPlayerIndex to the next active player and starts their turn
+    //GODOT UI: hook EndTurnButton.Pressed to this method
     public void EndTurn()
     {
         if (Players.Count == 0) return;
@@ -195,8 +231,7 @@ public class GameManager
         StartTurn();
     }
 
-    // --- MOVEMENT & TILE RESOLUTION ---
-
+    //moves a player forward by 'spaces', optionally awards $200 for passing go, & resolves the tile
     private void ExecuteMovement(Player player, int spaces, bool awardGo)
     {
         bool passedGo = player.Move(spaces, 40);
@@ -207,18 +242,22 @@ public class GameManager
             OnGameLog?.Invoke($"{player.Name} passed GO and collected $200!");
         }
 
+        //BoardController listens to OnPlayerMoved to tween the players token on the board
         Tile landedTile = Board.GetSquareAt(player.Position);
         OnPlayerMoved?.Invoke(player, player.Position, landedTile);
         HandleTileAction(player, landedTile);
     }
 
+    //computes clockwise steps from players current index to target index (0...39) and move there
     private void MovePlayerToIndex(Player player, int targetIndex, bool awardGo)
     {
         int spaces = (targetIndex - player.Position + 40) % 40;
+        //if already on target index (for example, 'advance to go' while on go) take a full 40- space lap
         if (spaces == 0) spaces = 40;
         ExecuteMovement(player, spaces, awardGo);
     }
 
+    //places a player on jail tile without awarding GO money and clears doubles state 
     private void SendPlayerToJail(Player player)
     {
         player.SendToJail(JailBoardIndex);
@@ -228,6 +267,8 @@ public class GameManager
         OnPlayerMoved?.Invoke(player, JailBoardIndex, Board.GetSquareAt(JailBoardIndex));
     }
 
+    //executes the rule for whatever tile the player landed on 
+    //'rentMultiplier' and 'forcedUtilityRollTotal' support special chance card rules
     private void HandleTileAction(Player player, Tile tile, int rentMultiplier = 1, int? forcedUtilityRollTotal = null)
     {
         switch (tile)
@@ -235,6 +276,7 @@ public class GameManager
             case PropertyTile prop:
                 if (prop.Owner == null)
                 {
+                    //pause turn progression so UI can show BuyPropertyModal
                     PendingProperty = prop;
                     SetPhase(TurnPhase.AwaitingPropertyDecision);
                     OnUnownedPropertyLanded?.Invoke(player, prop);
@@ -242,6 +284,7 @@ public class GameManager
                 }
                 else if (prop.Owner != player && !prop.IsMortgaged)
                 {
+                    //pay rent to the property owner-- if forcedUtilityRollTotal is set (nearest utility card), use 10x that roll
                     int rent = prop.Type == TileType.Utility && forcedUtilityRollTotal.HasValue
                         ? forcedUtilityRollTotal.Value * 10
                         : CalculateCurrentRent(prop) * rentMultiplier;
@@ -260,14 +303,17 @@ public class GameManager
                         break;
 
                     case TileType.Tax:
+                    //deduct fixed tax amount (for example $200 income tax or $100 luxury tax)
                         ChargePlayer(player, action.TaxAmount, creditor: null, reason: action.Name);
                         if (player.Money < 0) return;
                         break;
 
+                    //card execution calls CompleteActionAndCheckTurn() once finished
                     case TileType.Chance:
                         DrawAndExecuteCard(player, DeckType.Chance);
                         return;
 
+                    //card execution calls CompleteActionAndCheckTurn() once finished
                     case TileType.CommunityChest:
                         DrawAndExecuteCard(player, DeckType.CommunityChest);
                         return;
@@ -278,16 +324,19 @@ public class GameManager
         CompleteActionAndCheckTurn();
     }
 
+    //computes rent for any owned, unmortgaged property tile based on its type and improvements
     public int CalculateCurrentRent(PropertyTile property)
     {
         if (property.IsMortgaged || property.Owner == null) return 0;
 
+        //railroads pay $25, $50 $100 or $200 depending on how many unmortgaged railroads the owner holds
         if (property.Type == TileType.Railroad)
         {
             int ownedCount = property.Owner.Properties.Count(p => p.Type == TileType.Railroad && !p.IsMortgaged);
             return property.RentTiers[Math.Clamp(ownedCount - 1, 0, 3)];
         }
 
+        //utilities pay 4x dice total for 1 utility or 10x dice total for both utilities
         if (property.Type == TileType.Utility)
         {
             int ownedCount = property.Owner.Properties.Count(p => p.Type == TileType.Utility && !p.IsMortgaged);
@@ -295,21 +344,25 @@ public class GameManager
             return Dice.Total * multiplier;
         }
 
+        //street tiles with houses (1-4) or a hotel (5) use their improvement rent tier
         if (property.Houses > 0)
         {
             return property.RentTiers[Math.Clamp(property.Houses, 1, 5)];
         }
 
+        //unimproved monopoly doubles base rent (index 0)
         bool hasMonopoly = PlayerHasMonopoly(property.Owner, property.Color);
         return hasMonopoly ? property.RentTiers[0] * 2 : property.RentTiers[0];
     }
 
+    //returns true if 'player' owns every unmortgaged property in colorGroup
     public bool PlayerHasMonopoly(Player player, ColorGroup colorGroup)
     {
         var groupProperties = Board.GetPropertiesByColor(colorGroup);
         return groupProperties.Count > 0 && groupProperties.All(p => p.Owner == player && !p.IsMortgaged);
     }
 
+    //attempts to purchase an unowned property for 'player': returns true on success
     public bool AttemptBuyProperty(Player player, PropertyTile property)
     {
         if (property.Owner != null || player.Money < property.Price) return false;
@@ -322,14 +375,18 @@ public class GameManager
         return true;
     }
 
+    //builds house (1-4) or hotel (5) on 'property' if monopoly and even-building rules are met
+    //GODOT UI: call this from a build house/hotel button and call BoardController.RefreshBuildings(_game.Board)
     public bool BuildHouse(Player player, PropertyTile property)
     {
         if (property.Type != TileType.Property || property.Owner != player) return false;
         if (property.Houses >= 5 || player.Money < property.HouseCost) return false;
 
         var group = Board.GetPropertiesByColor(property.Color);
+        //must own every property in a color group with no mortgaged properties in the set
         if (group.Any(p => p.Owner != player || p.IsMortgaged)) return false;
 
+        //even-building rule: cannot build higher than the minimum house count in the color group
         int minHousesInGroup = group.Min(p => p.Houses);
         if (property.Houses > minHousesInGroup) return false;
 
@@ -341,10 +398,13 @@ public class GameManager
         return true;
     }
 
+    //mortgages an unimproved owned property for half its purchase price 
+    //GODOT UI: call this from a Mortgage button on a selected owned property
     public bool MortgageProperty(Player player, PropertyTile property)
     {
         if (property.Owner != player || property.IsMortgaged) return false;
 
+        //monopoly rule - all houses/hotels in the color group must be sold before mortgaging
         var group = Board.GetPropertiesByColor(property.Color);
         if (group.Any(p => p.Houses > 0)) return false;
 
@@ -355,6 +415,8 @@ public class GameManager
         return true;
     }
 
+    //lifts a mortgaged on an owned property by charging mortgage value + 10% interest 
+    //GODOT UI: call this from an Unmortgage button when property.IsMortgaged is true
     public bool UnmortgageProperty(Player player, PropertyTile property)
     {
         if (property.Owner != player || !property.IsMortgaged) return false;
@@ -367,6 +429,8 @@ public class GameManager
         return true;
     }
 
+    //resolves a jailed players choice from JailChoiceModal
+    //GODOT UI: wire JailChoiceModal buttons to PayBail, UseCard, or RollForDoubles
     public void ProcessJailChoice(JailChoice choice)
     {
         if (CurrentPhase != TurnPhase.AwaitingJailChoice) return;
@@ -380,6 +444,7 @@ public class GameManager
                 if (player.Money < 0) return;
                 player.ReleaseFromJail();
                 SetPhase(TurnPhase.WaitingForRoll);
+                //paying bail transitions to a standard roll -- which allows a doubles bonus roll
                 RollAndMove();
                 break;
 
@@ -387,9 +452,11 @@ public class GameManager
                 if (player.GetOutOfJailCards <= 0) return;
                 player.GetOutOfJailCards--;
                 player.ReleaseFromJail();
+                //return used get out of jail free card to the bottom of the chance deck
                 _chanceDeck.Enqueue(new Card("Get Out of Jail Free", DeckType.Chance, CardEffectType.GetOutOfJailFree));
                 OnGameLog?.Invoke($"{player.Name} used a Get Out of Jail Free card.");
                 SetPhase(TurnPhase.WaitingForRoll);
+                //using a card transitions to a standard roll, which allows a doubles bonus roll
                 RollAndMove();
                 break;
 
@@ -399,12 +466,14 @@ public class GameManager
                 {
                     player.ReleaseFromJail();
                     OnGameLog?.Invoke($"{player.Name} rolled doubles ({d1}, {d2}) to escape Jail!");
+                    //escaping jail via doubles moves immediately without granting an extra roll
                     _rolledDoublesThisTurn = false;
                     ExecuteMovement(player, Dice.Total, awardGo: true);
                 }
                 else
                 {
                     player.JailTurnsRemaining--;
+                    //after 3 failed attempts, player must pay $50 fine and move using that last roll
                     if (player.JailTurnsRemaining <= 0)
                     {
                         OnGameLog?.Invoke($"{player.Name} failed 3 doubles rolls and must pay $50 fine to leave Jail.");
@@ -424,6 +493,8 @@ public class GameManager
         }
     }
 
+    //populates and shuffles the chance and community chest decks
+    //GODOT UI: you can expand these lists with the rest of your card PNGs in res://assets/cards/.
     private void InitializeDecks()
     {
         var chanceCards = new List<Card>
@@ -449,14 +520,18 @@ public class GameManager
             new Card("Street repairs: $40/house, $115/hotel", DeckType.CommunityChest, CardEffectType.PropertyRepairs, 40, 115)
         };
 
+        //shuffle each deck at game start by using a random sort key
         _chanceDeck = new Queue<Card>(chanceCards.OrderBy(_ => _rng.Next()));
         _communityChestDeck = new Queue<Card>(ccCards.OrderBy(_ => _rng.Next()));
     }
 
+    //draws the card from the specified deck -- activates OnCardDrawn for UI display and applies its effect
     private void DrawAndExecuteCard(Player player, DeckType deckType)
     {
         var deck = deckType == DeckType.Chance ? _chanceDeck : _communityChestDeck;
         Card card = deck.Dequeue();
+
+        //get out of jail free card stays with the player until used or until the player goes bankrupt
         if (card.Effect != CardEffectType.GetOutOfJailFree)
         {
             deck.Enqueue(card);
@@ -482,6 +557,7 @@ public class GameManager
                 MovePlayerToIndex(player, card.Value, awardGo: true);
                 break;
 
+            //wrap backward movement safely around the 40 tile board - no go space money moving backward
             case CardEffectType.MoveRelative:
                 int newPos = (player.Position + card.Value + 40) % 40;
                 player.Position = newPos;
@@ -493,7 +569,7 @@ public class GameManager
             case CardEffectType.NearestRailroad:
                 int[] railroads = { 5, 15, 25, 35 };
                 int nextRr = railroads.FirstOrDefault(r => r > player.Position);
-                if (nextRr == 0) nextRr = 5;
+                if (nextRr == 0) nextRr = 5; //wrap past GO to reading railroad
                 int rrSpaces = (nextRr - player.Position + 40) % 40;
                 bool passedGoRr = player.Move(rrSpaces, 40);
                 if (passedGoRr)
@@ -504,13 +580,14 @@ public class GameManager
                 }
                 Tile rrTile = Board.GetSquareAt(player.Position);
                 OnPlayerMoved?.Invoke(player, player.Position, rrTile);
+                //card rule - if owned, pay twice the normal railroad rent
                 HandleTileAction(player, rrTile, rentMultiplier: 2);
                 break;
 
             case CardEffectType.NearestUtility:
                 int[] utilities = { 12, 28 };
                 int nextUtil = utilities.FirstOrDefault(u => u > player.Position);
-                if (nextUtil == 0) nextUtil = 12;
+                if (nextUtil == 0) nextUtil = 12; //wrap past GO to electric company
                 int utilSpaces = (nextUtil - player.Position + 40) % 40;
                 bool passedGoUtil = player.Move(utilSpaces, 40);
                 if (passedGoUtil)
@@ -519,6 +596,7 @@ public class GameManager
                     OnMoneyChanged?.Invoke(player, player.Money);
                     OnGameLog?.Invoke($"{player.Name} passed GO and collected $200!");
                 }
+                //card rule -- roll dice to determine utility rent (10x rolled total if owned by another player)
                 var (u1, u2) = Dice.Roll();
                 int utilityRollTotal = Dice.Total;
                 OnGameLog?.Invoke($"{player.Name} rolled {u1} + {u2} = {utilityRollTotal} for utility rent.");
@@ -547,6 +625,7 @@ public class GameManager
         }
     }
 
+    //deducts amount from debtor, optionally pays creditor (null=bank), and triggers bankruptcy if below $0
     private void ChargePlayer(Player debtor, int amount, Player creditor, string reason)
     {
         if (amount <= 0) return;
@@ -556,6 +635,7 @@ public class GameManager
 
         if (creditor != null)
         {
+            //cap transfer to whatever funds debtor actually had if they went below $0
             int paid = debtor.Money < 0 ? Math.Max(0, amount + debtor.Money) : amount;
             creditor.AdjustMoney(paid);
             OnMoneyChanged?.Invoke(creditor, creditor.Money);
@@ -572,6 +652,7 @@ public class GameManager
         }
     }
 
+    //transfer or unowns a bankrupt players properties, returns jail cards, removes the player and advances play
     private void HandleBankruptcy(Player bankruptPlayer, Player creditor)
     {
         OnGameLog?.Invoke($"{bankruptPlayer.Name} is bankrupt!");
@@ -587,6 +668,7 @@ public class GameManager
             }
             else
             {
+                //bankrupt to the bank: properties become unowned again
                 prop.Owner = null;
             }
         }
@@ -614,6 +696,7 @@ public class GameManager
             return;
         }
 
+        //keep CurrentPlayerIndex pointing to the right player after removing an entry from Players
         if (removedIndex < CurrentPlayerIndex)
         {
             CurrentPlayerIndex--;

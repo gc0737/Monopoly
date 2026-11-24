@@ -143,9 +143,10 @@ position = Vector2(941, 57)
 [node name="BottomRight" type="Marker2D" parent="BoardCorners" unique_id=192789064]
 position = Vector2(942, 659)
 
-[node name="BoardController" type="Node2D" parent="." unique_id=1147804255 node_paths=PackedStringArray("GO", "TopLeft", "TopRight", "BottomRight", "Tokens", "DiceOne", "DiceTwo", "ChancePopup")]
+[node name="BoardController" type="Node2D" parent="." unique_id=1147804255 node_paths=PackedStringArray("BoardSpaceMarkers", "GO", "TopLeft", "TopRight", "BottomRight", "Tokens", "DiceOne", "DiceTwo", "ChancePopup")]
 position = Vector2(332, 253)
 script = ExtResource("20_pg2xm")
+BoardSpaceMarkers = [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null]
 GO = NodePath("../BoardCorners/GO")
 TopLeft = NodePath("../BoardCorners/TopLeft")
 TopRight = NodePath("../BoardCorners/TopRight")
@@ -155,12 +156,6 @@ DiceOne = NodePath("../Dice")
 DiceTwo = NodePath("../Dice2")
 DiceFaces = Array[Texture2D]([null, null, null, null, null, null])
 ChancePopup = NodePath("../ChancePopUp")
-HopDuration = null
-HopHeight = null
-HopPause = null
-ChanceSpace1 = null
-ChanceSpace2 = null
-ChanceSpace3 = null
 
 [node name="ChancePopUp" type="AcceptDialog" parent="." unique_id=779367484]
 oversampling_override = 1.0

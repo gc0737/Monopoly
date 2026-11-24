@@ -1,9 +1,9 @@
 [gd_scene format=3 uid="uid://cfn7032fcfkkj"]
 
-[ext_resource type="Texture2D" uid="uid://b7ek6dvksxjxl" path="res://assets/cards/chance cards/chance_card_0.png" id="1_w3eyf"]
-[ext_resource type="Texture2D" uid="uid://b8f3etseypc58" path="res://assets/cards/chance cards/chance_card_pressed.png" id="2_mwobc"]
-[ext_resource type="Texture2D" uid="uid://bdhsf28jujx8k" path="res://assets/cards/chance cards/chance_card_hover.png" id="3_uk1o0"]
-[ext_resource type="Texture2D" uid="uid://ca1vml05tybme" path="res://assets/cards/chance cards/chance_card_disabled.png" id="4_hfyd7"]
+[ext_resource type="Texture2D" uid="uid://b7ek6dvksxjxl" path="res://assets/cards/chance cards/btn/chance_card_0.png" id="1_w3eyf"]
+[ext_resource type="Texture2D" uid="uid://b8f3etseypc58" path="res://assets/cards/chance cards/btn/chance_card_pressed.png" id="2_mwobc"]
+[ext_resource type="Texture2D" uid="uid://bdhsf28jujx8k" path="res://assets/cards/chance cards/btn/chance_card_hover.png" id="3_uk1o0"]
+[ext_resource type="Texture2D" uid="uid://ca1vml05tybme" path="res://assets/cards/chance cards/btn/chance_card_disabled.png" id="4_hfyd7"]
 
 [node name="chance_btn" type="TextureButton" unique_id=1275208708]
 offset_right = 40.0

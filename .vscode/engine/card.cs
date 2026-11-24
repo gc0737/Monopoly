@@ -1,5 +1,5 @@
 //identifies which card deck a Card belongs to (chance or community chest)
-//NOTE: chance cards use orange/red styling and community chest cards use blue styling
+//correlates with ActionTile.Type -- chance / community chest when BoardController.HandleLanding triggers card logic
 public enum DeckType 
 {
     Chance, //drawn when landing on a chance tile

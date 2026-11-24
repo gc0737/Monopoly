@@ -3,11 +3,10 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Runtime.InteropServices;
 
-//represents each state a turn can be in
-//NOTE FOR TEAMMATES: you should enable or disable buttons and show/hide modals based on OnPhaseChanged
+//turn states managed by GameManager after a roll/ landing or during jail/property/auction decisions
 public enum TurnPhase
 {
-    WaitingForRoll, //active player can roll the dice
+    WaitingForRoll, //ready for roll via BoardController or _game.RollAndMove()
     AwaitingJailChoice, //active player is in jail and must pay bail, use a card, or roll for doubles
     AwaitingPropertyDecision, //active player landed on an unowned property: Show buy versus pass/auction modal
     AwaitingAuction, //property was declined or player couldn't afford it; run auction UI then call FinalizeAuction(...)
@@ -22,19 +21,15 @@ public enum JailChoice
     RollForDoubles //roll dice, doubles escape immediately, 3 failed rolls forces $50 fine  + move
 }
 
-//core rules and state engine for monopoly
-//kept free of godot ui nodes so gameController (in godot) can react to events cleanly
+//authoritative Monopoly state and rules engine; works alongside BoardController
 public class GameManager
 {
     public Board Board { get; private set; } //the 40 tile monopoly board
-    public List<Player> Players { get; private set; } //active players still in the game (bankrupt players are removed)
-    public Dice Dice { get; private set; } //dice roller used for movement, double streaks, and utility rent calculation
+    public List<Player> Players { get; private set; } //active players in turn order 
+    public Dice Dice { get; private set; } //shared dice instance (can be rolled directly or synced from BoardControllers roll)
     public int CurrentPlayerIndex { get; private set; } = 0; //index into players indicating whose turn is next
-    public TurnPhase CurrentPhase { get; private set; } = TurnPhase.WaitingForRoll; // current turn state NOTE: read into sync HUD state
+    public TurnPhase CurrentPhase { get; private set; } = TurnPhase.WaitingForRoll; // current turn state
     public PropertyTile PendingProperty { get; private set; } //unowned property currently waiting for a buyer or an auction
-
-    //NOTE: EVENTS FOR GODOT UI & BOARD CONTROLLERS!
-    //TEAMMATES: SUBSCRIBE TO THESE IN GAMECONTROLLER TO UPDATE VISUALS AND POPUPS!!!
 
     public event Action<TurnPhase> OnPhaseChanged; //activates when current phase changes (show/hide modals, toggle roll/end turn buttons)
     public event Action<Player, int, Tile> OnPlayerMoved; //activates after a players position changes; board controller tweens the token to board index
@@ -100,26 +95,23 @@ public class GameManager
         }
     }
 
-    //rolls both dice, checks for 3 consecutive doubles, and moves the player if valid
-    //GODOT UI: hook RollButton.Pressed to this method
-    public void RollAndMove()
+    //applies an already rolled (die1, die2) pair from BoardController so BoardController keeps its dice/hop animation
+    //NOTE: if BoardController already hopped the token visually to 'expectedLandedSpace', pass it here so GameManager stays synced with BoardControllers visual position while still awarding GO/ resolving rules 
+    public void ApplyRollAndMove(int die1, int die2, int? expectedLandedSpace = null)
     {
-        //guard against accidental double clicks during other turn phases
         if (CurrentPhase != TurnPhase.WaitingForRoll) return;
 
         Player player = CurrentPlayer;
-        var (d1, d2) = Dice.Roll();
+        bool isDoubles = die1 == die2;
+        int total = die1 + die2;
+        _rolledDoublesThisTurn = isDoubles;
 
-        //remember if doubles were rolled so CompleteActionAndCheckTurn can grant an extra roll
-        _rolledDoublesThisTurn = Dice.IsDoubles;
-
-        if (Dice.IsDoubles)
+        if (isDoubles)
         {
             _consecutiveDoublesCount++;
-            OnGameLog?.Invoke($"{player.Name} rolled doubles ({d1}, {d2})! Streak: {_consecutiveDoublesCount}");
+            OnGameLog?.Invoke($"{player.Name} rolled doubles ({die1}, {die2})! Streak: {_consecutiveDoublesCount}");
 
-
-            //rule: rolling doubles 3 times in a row immediately sends the player to jail
+            // 3 consecutive doubles sends the player straight to Jail
             if (_consecutiveDoublesCount >= 3)
             {
                 OnGameLog?.Invoke($"{player.Name} rolled 3 consecutive doubles and goes straight to Jail!");
@@ -130,17 +122,36 @@ public class GameManager
         }
         else
         {
-            //non doubles roll resets the doubles streak
             _consecutiveDoublesCount = 0;
-            OnGameLog?.Invoke($"{player.Name} rolled {d1} + {d2} = {Dice.Total}.");
+            OnGameLog?.Invoke($"{player.Name} rolled {die1} + {die2} = {total}.");
         }
 
-        //normal movement awards $200 if passing/landing on go
-        ExecuteMovement(player, Dice.Total, awardGo: true);
+        // move player model (and award $200 if passing/landing on GO)
+        bool passedGo = player.Move(total, 40);
+        if (expectedLandedSpace.HasValue)
+        {
+            //keep player.Position aligned with BoardController's visual landing space if provided
+            player.Position = ((expectedLandedSpace.Value % 40) + 40) % 40;
+        }
+
+        if (passedGo)
+        {
+            player.AdjustMoney(200);
+            OnMoneyChanged?.Invoke(player, player.Money);
+            OnGameLog?.Invoke($"{player.Name} passed GO and collected $200!");
+        }
+
+        Tile landedTile = Board.GetSquareAt(player.Position);
+        //only emit OnPlayerMoved when GameManager moves the player independently (for example, cards or Go To Jail) so BoardController doesn't double-tween a normal dice hop it already animated
+        if (!expectedLandedSpace.HasValue)
+        {
+            OnPlayerMoved?.Invoke(player, player.Position, landedTile);
+        }
+
+        HandleTileAction(player, landedTile);
     }
 
-    //resolves the players choice on BuyPropertyModal (true = try to buy, false = pass to auction)
-    //GODOT UI: call ResolvePropertyDecision (true) from Buy button and ResolvePropertyDecision (false) from Pass button
+    //resolves whether the player buys PendingProperty or sends it to auction
     public void ResolvePropertyDecision(bool buy)
     {
         if (CurrentPhase != TurnPhase.AwaitingPropertyDecision || PendingProperty == null) return;
@@ -150,28 +161,20 @@ public class GameManager
 
         if (buy && AttemptBuyProperty(CurrentPlayer, prop))
         {
-            //purchase successful - advance doubles / turn state
             CompleteActionAndCheckTurn();
             return;
         }
 
-        if (buy)
-        {
-            OnGameLog?.Invoke($"{CurrentPlayer.Name} could not afford {prop.Name}. Starting auction...");
-        }
-        else
-        {
-            OnGameLog?.Invoke($"{CurrentPlayer.Name} passed on {prop.Name}. Starting auction...");
-        }
+        OnGameLog?.Invoke(buy
+            ? $"{CurrentPlayer.Name} could not afford {prop.Name}. Starting auction..."
+            : $"{CurrentPlayer.Name} passed on {prop.Name}. Starting auction...");
 
-        //enter AwaitingAuction and notify UI so players can bid before the turn finishes
         PendingProperty = prop;
         SetPhase(TurnPhase.AwaitingAuction);
         OnAuctionStarted?.Invoke(prop);
     }
 
     //completes an active auction and assigns the property if a valid winning bid was placed
-    //GODOT UI: call this from your AuctionModal's Confirm Winner button (or pass null/0 for no bids)
     public void FinalizeAuction(Player winner, PropertyTile property, int winningBid)
     {
         if (CurrentPhase != TurnPhase.AwaitingAuction) return;
@@ -257,7 +260,7 @@ public class GameManager
         ExecuteMovement(player, spaces, awardGo);
     }
 
-    //places a player on jail tile without awarding GO money and clears doubles state 
+    //places a player on jail tile and notifies listeners so BoardController can move their token to 10
     private void SendPlayerToJail(Player player)
     {
         player.SendToJail(JailBoardIndex);
@@ -587,7 +590,7 @@ public class GameManager
             case CardEffectType.NearestUtility:
                 int[] utilities = { 12, 28 };
                 int nextUtil = utilities.FirstOrDefault(u => u > player.Position);
-                if (nextUtil == 0) nextUtil = 12; //wrap past GO to electric company
+                if (nextUtil == 0) nextUtil = 12;
                 int utilSpaces = (nextUtil - player.Position + 40) % 40;
                 bool passedGoUtil = player.Move(utilSpaces, 40);
                 if (passedGoUtil)
@@ -596,7 +599,6 @@ public class GameManager
                     OnMoneyChanged?.Invoke(player, player.Money);
                     OnGameLog?.Invoke($"{player.Name} passed GO and collected $200!");
                 }
-                //card rule -- roll dice to determine utility rent (10x rolled total if owned by another player)
                 var (u1, u2) = Dice.Roll();
                 int utilityRollTotal = Dice.Total;
                 OnGameLog?.Invoke($"{player.Name} rolled {u1} + {u2} = {utilityRollTotal} for utility rent.");
@@ -635,7 +637,6 @@ public class GameManager
 
         if (creditor != null)
         {
-            //cap transfer to whatever funds debtor actually had if they went below $0
             int paid = debtor.Money < 0 ? Math.Max(0, amount + debtor.Money) : amount;
             creditor.AdjustMoney(paid);
             OnMoneyChanged?.Invoke(creditor, creditor.Money);

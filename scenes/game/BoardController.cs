@@ -4,76 +4,222 @@ using System.Threading.Tasks;
 
 public partial class BoardController : Node2D
 {
-	// Board corner markers
+	// ====================================
+	// BOARD SETTINGS
+	// ====================================
+
+	private const int TotalSpaces = 40;
+	private const int StartingMoney = 1500;
+	private const int PassGoMoney = 200;
+	private const int JailSpace = 10;
+
+	[Export]
+	public Godot.Collections.Array<Node2D> BoardSpaceMarkers = new();
+
 	[Export] public Node2D GO;
 	[Export] public Node2D TopLeft;
 	[Export] public Node2D TopRight;
 	[Export] public Node2D BottomRight;
 
-	// Player tokens
-	[Export] public Godot.Collections.Array<Node2D> Tokens = new();
+	// ====================================
+	// PLAYER TOKENS
+	// ====================================
 
-	// Existing dice nodes
+	[Export]
+	public Godot.Collections.Array<Node2D> Tokens = new();
+
+	private int[] _playerPositions;
+	private int[] _playerMoney;
+	private bool[] _hasJailFreeCard;
+	private bool[] _inJail;
+
+	private int _currentPlayer = 0;
+	private bool _busy = false;
+	private bool _readyToRoll = false;
+	private bool _useExactMarkers = false;
+
+	// ====================================
+	// DICE
+	// ====================================
+
 	[Export] public Node2D DiceOne;
 	[Export] public Node2D DiceTwo;
 
-	// Optional dice number labels
 	[Export] public Label DiceOneResult;
 	[Export] public Label DiceTwoResult;
 
-	// Optional roll button and status label
+	// Kept for compatibility with existing scene data.
+	// The new dice code uses the spritesheet directly.
+	[Export]
+	public Godot.Collections.Array<Texture2D> DiceFaces = new();
+
+	private readonly RandomNumberGenerator _random = new();
+
+	// ====================================
+	// USER INTERFACE
+	// ====================================
+
 	[Export] public Button RollButton;
 	[Export] public Label StatusLabel;
+	[Export] public AcceptDialog ChancePopup;
 
-	// Optional textures for dice faces 1 through 6
-	[Export] public Godot.Collections.Array<Texture2D> DiceFaces = new();
+	[Export]
+	public Godot.Collections.Array<Label> MoneyLabels = new();
 
-	// Movement settings
+	// ====================================
+	// TOKEN ANIMATION
+	// ====================================
+
 	[Export] public float HopDuration = 0.20f;
 	[Export] public float HopHeight = 25f;
 	[Export] public float HopPause = 0.05f;
 
-	private const int TotalSpaces = 40;
+	// ====================================
+	// CHANCE TILE LOCATIONS
+	// ====================================
 
-	private readonly Dice _dice = new Dice();
-	private readonly RandomNumberGenerator _random = new();
+	[Export] public int ChanceSpace1 = 7;
+	[Export] public int ChanceSpace2 = 22;
+	[Export] public int ChanceSpace3 = 36;
 
-	private int[] _playerPositions;
-	private int _currentPlayer = 0;
-	private bool _busy = false;
-	private bool _readyToRoll = false;
+	// ====================================
+	// CHANCE CARDS
+	// ====================================
+
+	private readonly string[] _chanceCards =
+	{
+		"Advance to GO. Collect $200.",
+		"The bank pays you $50.",
+		"Pay a $15 service fee.",
+		"Go directly to Jail.",
+		"Pay $25 for property repairs.",
+		"You found $20. Collect it.",
+		"Get Out of Jail Free!",
+		"Move forward 5 spaces.",
+		"Collect $100 from the bank.",
+		"Pay a $50 penalty.",
+		"Receive a $25 reward.",
+		"Pay $20 in fees.",
+		"Collect a $75 bonus.",
+		"Pay a $35 fine.",
+		"Move back 3 spaces.",
+		"Collect $150 from the bank."
+	};
+
+	// ====================================
+	// READY
+	// ====================================
 
 	public override void _Ready()
 	{
-		if (GO == null || TopLeft == null ||
-			TopRight == null || BottomRight == null)
+		_random.Randomize();
+
+		GD.Print("BoardController started.");
+
+		// Check for 40 individual tile markers.
+		_useExactMarkers =
+			BoardSpaceMarkers.Count == TotalSpaces;
+
+		if (_useExactMarkers)
 		{
-			GD.PushError("Assign all four board corner markers.");
+			for (int i = 0; i < TotalSpaces; i++)
+			{
+				if (BoardSpaceMarkers[i] == null)
+				{
+					_useExactMarkers = false;
+					break;
+				}
+			}
+		}
+
+		// Use the four corner markers if
+		// individual tile markers are not assigned.
+		if (!_useExactMarkers)
+		{
+			GD.Print("Using four-corner board movement.");
+
+			if (GO == null ||
+				TopLeft == null ||
+				TopRight == null ||
+				BottomRight == null)
+			{
+				GD.PushError(
+					"One or more board corner markers are missing."
+				);
+				return;
+			}
+		}
+
+		// Verify player tokens.
+		if (Tokens.Count == 0)
+		{
+			GD.PushError("No player tokens assigned!");
 			return;
 		}
 
-		if (Tokens.Count == 0)
+		for (int i = 0; i < Tokens.Count; i++)
 		{
-			GD.PushError("Add your player tokens in the Inspector.");
-			return;
+			if (Tokens[i] == null)
+			{
+				GD.PushError(
+					$"Player token {i + 1} is missing."
+				);
+				return;
+			}
 		}
 
 		_playerPositions = new int[Tokens.Count];
+		_playerMoney = new int[Tokens.Count];
+		_hasJailFreeCard = new bool[Tokens.Count];
+		_inJail = new bool[Tokens.Count];
 
-		// Start all players on GO
+		// Place every token on GO.
 		for (int i = 0; i < Tokens.Count; i++)
 		{
-			if (Tokens[i] != null)
-				Tokens[i].GlobalPosition = GetSpacePosition(0);
+			_playerPositions[i] = 0;
+			_playerMoney[i] = StartingMoney;
+
+			Tokens[i].GlobalPosition =
+				GetSpacePosition(0);
 		}
 
+		// Connect the Roll button.
 		if (RollButton != null)
+		{
 			RollButton.Pressed += OnRollButtonPressed;
+		}
+		else
+		{
+			GD.PushWarning(
+				"Roll Button is not assigned. " +
+				"Press R on your keyboard to roll."
+			);
+		}
+
+		if (DiceOne == null || DiceTwo == null)
+		{
+			GD.PushWarning(
+				"One or both dice references are missing."
+			);
+		}
+
+		if (ChancePopup != null)
+			ChancePopup.Title = "CHANCE";
+
+		UpdateMoneyUI();
 
 		_readyToRoll = true;
 
-		ShowStatus("Player 1's turn. Press R to roll!");
+		ShowStatus(
+			"Player 1's turn. Press R or Roll!"
+		);
+
+		GD.Print("BoardController is ready!");
 	}
+
+	// ====================================
+	// KEYBOARD INPUT
+	// ====================================
 
 	public override void _UnhandledInput(InputEvent input)
 	{
@@ -83,6 +229,7 @@ public partial class BoardController : Node2D
 			key.Keycode == Key.R)
 		{
 			_ = RollAndMove();
+
 			GetViewport().SetInputAsHandled();
 		}
 	}
@@ -92,12 +239,13 @@ public partial class BoardController : Node2D
 		_ = RollAndMove();
 	}
 
+	// ====================================
+	// ROLL DICE AND MOVE PLAYER
+	// ====================================
+
 	private async Task RollAndMove()
 	{
 		if (!_readyToRoll || _busy)
-			return;
-
-		if (Tokens[_currentPlayer] == null)
 			return;
 
 		_busy = true;
@@ -105,68 +253,78 @@ public partial class BoardController : Node2D
 		if (RollButton != null)
 			RollButton.Disabled = true;
 
-		int movingPlayer = _currentPlayer;
-
-		// Roll using your existing Dice.cs
-		var result = _dice.Roll();
-
-		int die1 = result.die1;
-		int die2 = result.die2;
-		int total = die1 + die2;
-
-		ShowStatus($"Player {movingPlayer + 1} is rolling...");
-
-		// Animate both dice before movement
-		await AnimateDice(die1, die2);
-
-		ShowStatus(
-			$"Player {movingPlayer + 1} rolled " +
-			$"{die1} + {die2} = {total}"
-		);
-
-		// Move exactly one board space per hop
-		for (int step = 0; step < total; step++)
+		try
 		{
-			int nextSpace =
-				(_playerPositions[movingPlayer] + 1) % TotalSpaces;
+			int movingPlayer = _currentPlayer;
 
-			Vector2 destination = GetSpacePosition(nextSpace);
+			// Generate two random dice values.
+			int die1 = (int)_random.RandiRange(1, 6);
+			int die2 = (int)_random.RandiRange(1, 6);
 
-			await HopToken(
-				Tokens[movingPlayer],
-				destination
+			int total = die1 + die2;
+
+			ShowStatus(
+				$"Player {movingPlayer + 1} is rolling..."
 			);
 
-			_playerPositions[movingPlayer] = nextSpace;
+			GD.Print(
+				$"Dice rolled: {die1} + {die2} = {total}"
+			);
 
-			// Placeholder for passing GO rewards
-			if (nextSpace == 0)
-				GD.Print($"Player {movingPlayer + 1} passed GO.");
+			// Animate both dice.
+			await AnimateDice(die1, die2);
 
-			if (HopPause > 0)
-			{
-				await ToSignal(
-					GetTree().CreateTimer(HopPause),
-					SceneTreeTimer.SignalName.Timeout
+			// Move the token one tile at a time.
+			await MoveTokenSteps(
+				movingPlayer,
+				total
+			);
+
+			int landedSpace =
+				_playerPositions[movingPlayer];
+
+			GD.Print(
+				$"Player {movingPlayer + 1} landed on space {landedSpace}"
+			);
+
+			// Handle Chance and other landing events.
+			string landingMessage =
+				await HandleLanding(
+					movingPlayer,
+					landedSpace
 				);
-			}
+
+			// Switch to the next player.
+			_currentPlayer =
+				(_currentPlayer + 1) % Tokens.Count;
+
+			ShowStatus(
+				landingMessage + "\n" +
+				$"Player {_currentPlayer + 1}'s turn."
+			);
 		}
+		catch (Exception exception)
+		{
+			GD.PushError(
+				"Error during player turn: " +
+				exception.Message
+			);
+		}
+		finally
+		{
+			_busy = false;
 
-		int landedSpace = _playerPositions[movingPlayer];
+			if (RollButton != null)
+				RollButton.Disabled = false;
 
-		HandleLanding(movingPlayer, landedSpace);
-
-		// Advance to next player
-		_currentPlayer =
-			(_currentPlayer + 1) % Tokens.Count;
-
-		_busy = false;
-
-		if (RollButton != null)
-			RollButton.Disabled = false;
+			UpdateMoneyUI();
+		}
 	}
 
-	// Animate the two existing dice nodes
+	// ====================================
+	// DICE ANIMATION
+	// ====================================
+
 	private async Task AnimateDice(int die1, int die2)
 	{
 		if (DiceOne == null && DiceTwo == null)
@@ -175,121 +333,212 @@ public partial class BoardController : Node2D
 			return;
 		}
 
-		Vector2 startOne = DiceOne?.Position ?? Vector2.Zero;
-		Vector2 startTwo = DiceTwo?.Position ?? Vector2.Zero;
+		Vector2 startOne =
+			DiceOne?.Position ?? Vector2.Zero;
 
-		float rotationOne = DiceOne?.Rotation ?? 0f;
-		float rotationTwo = DiceTwo?.Rotation ?? 0f;
+		Vector2 startTwo =
+			DiceTwo?.Position ?? Vector2.Zero;
 
-		// Shake, move, and rotate both dice
-		for (int i = 0; i < 12; i++)
+		float rotationOne =
+			DiceOne?.Rotation ?? 0f;
+
+		float rotationTwo =
+			DiceTwo?.Rotation ?? 0f;
+
+		// Randomize the dice faces while rolling.
+		for (int i = 0; i < 16; i++)
 		{
-			Tween tween = CreateTween().SetParallel(true);
+			Tween tween =
+				CreateTween().SetParallel(true);
 
 			if (DiceOne != null)
 			{
-				Vector2 offset = new Vector2(
-					_random.RandfRange(-15f, 15f),
-					_random.RandfRange(-15f, 15f)
+				tween.TweenProperty(
+					DiceOne,
+					"rotation",
+					DiceOne.Rotation + Mathf.Pi / 3f,
+					0.07f
 				);
 
 				tween.TweenProperty(
 					DiceOne,
 					"position",
-					startOne + offset,
-					0.06f
+					startOne + new Vector2(
+						_random.RandfRange(-10, 10),
+						_random.RandfRange(-10, 10)
+					),
+					0.07f
 				);
 
-				tween.TweenProperty(
+				SetDiceFace(
 					DiceOne,
-					"rotation",
-					DiceOne.Rotation + 0.7f,
-					0.06f
+					(int)_random.RandiRange(1, 6)
 				);
-
-				SetDiceFace(DiceOne, _random.RandiRange(1, 6));
 			}
 
 			if (DiceTwo != null)
 			{
-				Vector2 offset = new Vector2(
-					_random.RandfRange(-15f, 15f),
-					_random.RandfRange(-15f, 15f)
+				tween.TweenProperty(
+					DiceTwo,
+					"rotation",
+					DiceTwo.Rotation - Mathf.Pi / 3f,
+					0.07f
 				);
 
 				tween.TweenProperty(
 					DiceTwo,
 					"position",
-					startTwo + offset,
-					0.06f
+					startTwo + new Vector2(
+						_random.RandfRange(-10, 10),
+						_random.RandfRange(-10, 10)
+					),
+					0.07f
 				);
 
-				tween.TweenProperty(
+				SetDiceFace(
 					DiceTwo,
-					"rotation",
-					DiceTwo.Rotation - 0.7f,
-					0.06f
+					(int)_random.RandiRange(1, 6)
 				);
-
-				SetDiceFace(DiceTwo, _random.RandiRange(1, 6));
 			}
 
-			await ToSignal(tween, Tween.SignalName.Finished);
+			await ToSignal(
+				tween,
+				Tween.SignalName.Finished
+			);
 		}
 
-		// Bring both dice back to their original spots
-		Tween landing = CreateTween().SetParallel(true);
+		// Return both dice to their original positions.
+		Tween finish =
+			CreateTween().SetParallel(true);
 
 		if (DiceOne != null)
 		{
-			landing.TweenProperty(
-				DiceOne, "position", startOne, 0.15f
+			finish.TweenProperty(
+				DiceOne,
+				"position",
+				startOne,
+				0.15f
 			);
 
-			landing.TweenProperty(
-				DiceOne, "rotation",
-				rotationOne + Mathf.Tau, 0.15f
+			finish.TweenProperty(
+				DiceOne,
+				"rotation",
+				rotationOne,
+				0.15f
 			);
 		}
 
 		if (DiceTwo != null)
 		{
-			landing.TweenProperty(
-				DiceTwo, "position", startTwo, 0.15f
+			finish.TweenProperty(
+				DiceTwo,
+				"position",
+				startTwo,
+				0.15f
 			);
 
-			landing.TweenProperty(
-				DiceTwo, "rotation",
-				rotationTwo - Mathf.Tau, 0.15f
+			finish.TweenProperty(
+				DiceTwo,
+				"rotation",
+				rotationTwo,
+				0.15f
 			);
 		}
 
-		await ToSignal(landing, Tween.SignalName.Finished);
+		await ToSignal(
+			finish,
+			Tween.SignalName.Finished
+		);
 
-		if (DiceOne != null)
-			DiceOne.Rotation = rotationOne;
-
-		if (DiceTwo != null)
-			DiceTwo.Rotation = rotationTwo;
-
-		// Show the actual rolled values
+		// Display the actual rolled numbers.
 		SetDiceFace(DiceOne, die1);
 		SetDiceFace(DiceTwo, die2);
+
 		UpdateDiceResults(die1, die2);
 	}
 
+	// ====================================
+	// FIND DICE SPRITE
+	// ====================================
+
+	private Sprite2D FindDiceSprite(Node2D dieNode)
+	{
+		if (dieNode == null)
+			return null;
+
+		// Your Sprite2D child is named "dice".
+		Sprite2D sprite =
+			dieNode.GetNodeOrNull<Sprite2D>("dice");
+
+		if (sprite != null)
+			return sprite;
+
+		// Search for a child named dice.
+		Node found = dieNode.FindChild(
+			"dice",
+			true,
+			false
+		);
+
+		if (found is Sprite2D foundSprite)
+			return foundSprite;
+
+		// Fallback: find the first Sprite2D child.
+		return FindFirstSprite2D(dieNode);
+	}
+
+	private Sprite2D FindFirstSprite2D(Node parent)
+	{
+		foreach (Node child in parent.GetChildren())
+		{
+			if (child is Sprite2D sprite)
+				return sprite;
+
+			Sprite2D nested =
+				FindFirstSprite2D(child);
+
+			if (nested != null)
+				return nested;
+		}
+
+		return null;
+	}
+
+	// ====================================
+	// DISPLAY DICE SPRITESHEET FRAMES
+	// ====================================
+
 	private void SetDiceFace(Node2D dieNode, int value)
 	{
-		if (dieNode == null || DiceFaces.Count != 6)
+		if (dieNode == null)
 			return;
 
-		Sprite2D sprite = dieNode as Sprite2D;
+		Sprite2D sprite = FindDiceSprite(dieNode);
 
 		if (sprite == null)
-			sprite = dieNode.GetNodeOrNull<Sprite2D>("Sprite2D");
+		{
+			GD.PushWarning(
+				"Could not find the Sprite2D inside " +
+				dieNode.Name
+			);
+			return;
+		}
 
-		if (sprite != null && DiceFaces[value - 1] != null)
-			sprite.Texture = DiceFaces[value - 1];
+		if (sprite.Texture == null)
+		{
+			GD.PushWarning(
+				"The dice Sprite2D has no texture assigned."
+			);
+			return;
+		}
+
+		// Your image contains six horizontal frames.
+		sprite.Hframes = 6;
+		sprite.Vframes = 1;
+
+		// Godot starts frames at zero.
+		// Dice values start at one.
+		sprite.Frame = Mathf.Clamp(value, 1, 6) - 1;
 	}
 
 	private void UpdateDiceResults(int die1, int die2)
@@ -301,42 +550,136 @@ public partial class BoardController : Node2D
 			DiceTwoResult.Text = die2.ToString();
 	}
 
-	// Hop the token from one tile to the next
-	private async Task HopToken(Node2D token, Vector2 destination)
+	// ====================================
+	// MOVE TOKEN TILE BY TILE
+	// ====================================
+
+	private async Task MoveTokenSteps(
+		int playerIndex,
+		int steps)
 	{
-		Vector2 startingPosition = token.GlobalPosition;
+		int direction = steps >= 0 ? 1 : -1;
+
+		for (int i = 0; i < Math.Abs(steps); i++)
+		{
+			int currentSpace =
+				_playerPositions[playerIndex];
+
+			int nextSpace =
+				(currentSpace + direction + TotalSpaces)
+				% TotalSpaces;
+
+			GD.Print(
+				$"Player {playerIndex + 1}: " +
+				$"Space {currentSpace} -> Space {nextSpace}"
+			);
+
+			Vector2 destination =
+				GetSpacePosition(nextSpace);
+
+			// Animate one tile before continuing.
+			await HopToken(
+				Tokens[playerIndex],
+				destination
+			);
+
+			// Update the position after the hop.
+			_playerPositions[playerIndex] =
+				nextSpace;
+
+			// Collect money when passing GO.
+			if (nextSpace == 0 && direction > 0)
+			{
+				_playerMoney[playerIndex] += PassGoMoney;
+
+				GD.Print(
+					$"Player {playerIndex + 1} collected $200."
+				);
+
+				UpdateMoneyUI();
+			}
+
+			// Small pause between tile movements.
+			if (HopPause > 0)
+			{
+				await ToSignal(
+					GetTree().CreateTimer(HopPause),
+					SceneTreeTimer.SignalName.Timeout
+				);
+			}
+		}
+	}
+
+	// ====================================
+	// TOKEN HOP ANIMATION
+	// ====================================
+
+	private async Task HopToken(
+		Node2D token,
+		Vector2 destination)
+	{
+		if (token == null)
+			return;
+
+		Vector2 start = token.GlobalPosition;
 
 		Tween tween = CreateTween();
 
 		tween.TweenMethod(
 			Callable.From<float>(progress =>
 			{
+				// Move between the two tile positions.
 				Vector2 position =
-					startingPosition.Lerp(destination, progress);
+					start.Lerp(destination, progress);
 
+				// Create a small jumping effect.
 				float jump =
-					Mathf.Sin(progress * Mathf.Pi) * HopHeight;
+					Mathf.Sin(progress * Mathf.Pi)
+					* HopHeight;
 
 				token.GlobalPosition =
 					position + Vector2.Up * jump;
 			}),
 			0.0f,
 			1.0f,
-			HopDuration
+			Math.Max(HopDuration, 0.01f)
 		);
 
-		await ToSignal(tween, Tween.SignalName.Finished);
+		await ToSignal(
+			tween,
+			Tween.SignalName.Finished
+		);
 
+		// Ensure the token finishes exactly on the tile.
 		token.GlobalPosition = destination;
 	}
 
-	// Get a space's position using four board corners
+	// ====================================
+	// CALCULATE BOARD SPACE POSITIONS
+	// ====================================
+
 	private Vector2 GetSpacePosition(int space)
 	{
-		space = ((space % TotalSpaces) + TotalSpaces)
+		space =
+			((space % TotalSpaces) + TotalSpaces)
 			% TotalSpaces;
 
-		if (space <= 10)
+		// Use individual markers if all 40 exist.
+		if (_useExactMarkers)
+		{
+			return BoardSpaceMarkers[space].GlobalPosition;
+		}
+
+		// Otherwise use the four existing corners.
+		//
+		// Space 0  = GO
+		// Space 10 = TopLeft
+		// Space 20 = TopRight
+		// Space 30 = BottomRight
+		//
+		// This preserves the existing board direction.
+
+		if (space < 10)
 		{
 			return GO.GlobalPosition.Lerp(
 				TopLeft.GlobalPosition,
@@ -344,7 +687,7 @@ public partial class BoardController : Node2D
 			);
 		}
 
-		if (space <= 20)
+		if (space < 20)
 		{
 			return TopLeft.GlobalPosition.Lerp(
 				TopRight.GlobalPosition,
@@ -352,7 +695,7 @@ public partial class BoardController : Node2D
 			);
 		}
 
-		if (space <= 30)
+		if (space < 30)
 		{
 			return TopRight.GlobalPosition.Lerp(
 				BottomRight.GlobalPosition,
@@ -366,18 +709,217 @@ public partial class BoardController : Node2D
 		);
 	}
 
-	// Landing events can later connect to property and card logic
-	private void HandleLanding(int playerIndex, int space)
+	// ====================================
+	// LANDING DETECTION
+	// ====================================
+
+	private async Task<string> HandleLanding(
+		int playerIndex,
+		int space)
 	{
-		GD.Print(
-			$"Player {playerIndex + 1} landed on space {space}."
+		// Only these three spaces trigger Chance.
+		if (space == ChanceSpace1 ||
+			space == ChanceSpace2 ||
+			space == ChanceSpace3)
+		{
+			ShowStatus(
+				$"Player {playerIndex + 1} landed on Chance!"
+			);
+
+			string cardResult =
+				await DrawChanceCard(playerIndex);
+
+			return $"Chance: {cardResult}\n" +
+				   $"Balance: ${_playerMoney[playerIndex]}";
+		}
+
+		if (space == 0)
+		{
+			return $"Player {playerIndex + 1} landed on GO.";
+		}
+
+		if (space == JailSpace)
+		{
+			return $"Player {playerIndex + 1} is just visiting Jail.";
+		}
+
+		return $"Player {playerIndex + 1} landed on space {space}.";
+	}
+
+	// ====================================
+	// DRAW CHANCE CARD
+	// ====================================
+
+	private async Task<string> DrawChanceCard(
+		int playerIndex)
+	{
+		int cardIndex =
+			(int)_random.RandiRange(
+				0,
+				_chanceCards.Length - 1
+			);
+
+		string cardText = _chanceCards[cardIndex];
+
+		GD.Print("Chance card: " + cardText);
+
+		if (ChancePopup != null)
+		{
+			ChancePopup.DialogText = cardText;
+
+			ChancePopup.PopupCentered(
+				new Vector2I(520, 220)
+			);
+
+			while (ChancePopup.Visible)
+			{
+				await ToSignal(
+					ChancePopup,
+					Window.SignalName.VisibilityChanged
+				);
+			}
+		}
+
+		await ApplyChanceCard(
+			playerIndex,
+			cardIndex
 		);
 
-		ShowStatus(
-			$"Player {playerIndex + 1} landed on space {space}.\n" +
-			$"Player {((_currentPlayer + 1) % Tokens.Count) + 1} is next."
-		);
+		UpdateMoneyUI();
+
+		return cardText;
 	}
+
+	// ====================================
+	// APPLY CHANCE CARD EFFECT
+	// ====================================
+
+	private async Task ApplyChanceCard(
+		int playerIndex,
+		int cardIndex)
+	{
+		switch (cardIndex)
+		{
+			case 0:
+				{
+					// Advance to GO.
+					int stepsToGo =
+						(TotalSpaces -
+						 _playerPositions[playerIndex])
+						% TotalSpaces;
+
+					if (stepsToGo > 0)
+					{
+						await MoveTokenSteps(
+							playerIndex,
+							stepsToGo
+						);
+					}
+					else
+					{
+						_playerMoney[playerIndex] += PassGoMoney;
+					}
+
+					break;
+				}
+
+			case 1:
+				_playerMoney[playerIndex] += 50;
+				break;
+
+			case 2:
+				_playerMoney[playerIndex] -= 15;
+				break;
+
+			case 3:
+				{
+					// Go directly to Jail.
+					_playerPositions[playerIndex] = JailSpace;
+					_inJail[playerIndex] = true;
+
+					await HopToken(
+						Tokens[playerIndex],
+						GetSpacePosition(JailSpace)
+					);
+
+					break;
+				}
+
+			case 4:
+				_playerMoney[playerIndex] -= 25;
+				break;
+
+			case 5:
+				_playerMoney[playerIndex] += 20;
+				break;
+
+			case 6:
+				_hasJailFreeCard[playerIndex] = true;
+				break;
+
+			case 7:
+				await MoveTokenSteps(playerIndex, 5);
+				break;
+
+			case 8:
+				_playerMoney[playerIndex] += 100;
+				break;
+
+			case 9:
+				_playerMoney[playerIndex] -= 50;
+				break;
+
+			case 10:
+				_playerMoney[playerIndex] += 25;
+				break;
+
+			case 11:
+				_playerMoney[playerIndex] -= 20;
+				break;
+
+			case 12:
+				_playerMoney[playerIndex] += 75;
+				break;
+
+			case 13:
+				_playerMoney[playerIndex] -= 35;
+				break;
+
+			case 14:
+				await MoveTokenSteps(playerIndex, -3);
+				break;
+
+			case 15:
+				_playerMoney[playerIndex] += 150;
+				break;
+		}
+	}
+
+	// ====================================
+	// UPDATE PLAYER MONEY
+	// ====================================
+
+	private void UpdateMoneyUI()
+	{
+		if (_playerMoney == null)
+			return;
+
+		for (int i = 0;
+			 i < _playerMoney.Length &&
+			 i < MoneyLabels.Count;
+			 i++)
+		{
+			if (MoneyLabels[i] != null)
+			{
+				MoneyLabels[i].Text =
+					$"${_playerMoney[i]}";
+			}
+		}
+	}
+
+	// ====================================
+	// GAME STATUS
+	// ====================================
 
 	private void ShowStatus(string message)
 	{

@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 //represents the 40 tile board in clockwise order starting at GO (index 0)
-//GODOT UI: place 40 marker2d nodes in the exact same 0...39 order so token movement matches _squares
+//matches BoardControllers corner lerp segments: 0-10 (GO->TopLeft), 10-20 (TopLeft->TopRight), 20-30 (TopRight->BottomRight) and 30-39 (BottomRight->GO)
 public class Board 
 {
     //ordered list of all 40 board tiles (0=GO through 39=boardwalk)
@@ -14,11 +14,11 @@ public class Board
         InitializeBoard();
     }
 
-    //populates all 40 monopoly spaces with prices, house costs, rent tiers, & color groups
-    //PropertyStyle signature: (name, price, houseCost, [base, 1H, 2H, 3H, 4H, hotel], colorgroup, optional tiletype)
+    //populates all 40 monopoly spaces; keep this 0...39 order aligned with BoardControllers four corner markers
+    //PropertyTile signature: (name, price, houseCost, [base, 1H, 2H, 3H, 4H, hotel], colorgroup, optional tiletype)
     private void InitializeBoard() 
     {
-        //side 1 - index 0 GO -> index 10 jail/just visiting
+        //side 1 - index 0 GO -> index 10 TopLeft
         //index 0: collect $200 when passing or landing on GO (handled in GameManager.ExecuteMovement)
         _squares.Add(new ActionTile("Go", TileType.Go));
         //index 1: brown set ($50 per house/hotel- base rent doubles if owner holds brown color group monopoly)
@@ -42,7 +42,7 @@ public class Board
         //index 10: jail/just visiting corner (jailed participants are placed here with IsInJail = true)
         _squares.Add(new ActionTile("Jail / Just Visiting", TileType.Jail));
 
-        //side 2 index 11 - index 20
+        //side 2 index 11 TopLeft - index 20 TopRight
         //index 11: pink set ($100 per house/hotel)
         _squares.Add(new PropertyTile("St. Charles Place", 140, 100, new[] {10, 50, 150, 450, 625, 750}, ColorGroup.Pink));
         //index 12: utility number 1 (rent uses dice total * 4 for 1 utility or *10 for both; referenced by NearestUtility card)
@@ -64,7 +64,7 @@ public class Board
         //index 20: free parking corner (no automatic payout in standard rules)
         _squares.Add(new ActionTile("Free Parking", TileType.FreeParking));
 
-        //side 3: index 21 - index 30
+        //side 3: index 21 TopRight - index 30 BottomRight
         //index 21: red set ($150 per house or hotel)
         _squares.Add(new PropertyTile("Kentucky Avenue", 220, 150, new[] {18, 90, 250, 700, 875, 1050}, ColorGroup.Red));
         //index 22: draws from chance deck
@@ -86,7 +86,7 @@ public class Board
         //index 30: go to jail corner (sends player directly to index 10 without awarding GO money)
         _squares.Add(new ActionTile("Go To Jail", TileType.GoToJail));
 
-        //side 4: index 31 - index 39
+        //side 4: index 31 BottomRight - index 39 GO 
         //index 31: green set ($200 per house or hotel)
         _squares.Add(new PropertyTile("Pacific Avenue", 300, 200, new[] {26, 130, 390, 900, 1100, 1275}, ColorGroup.Green));
         //index 32: green set ($200 per house or hotel)
@@ -107,7 +107,7 @@ public class Board
         _squares.Add(new PropertyTile("Boardwalk", 400, 200, new[] {50, 200, 600, 1400, 1700, 2000}, ColorGroup.DarkBlue));
     }
 
-    //safely retrieves the tile at 'position' using positive modulo wrapping (handles negative offsets)
+    //safely returns the tile at 'position' using positive modulo wrapping (handles negative offsets)
     public Tile GetSquareAt(int position) 
     {
         int wrapped = ((position % _squares.Count) + _squares.Count) % _squares.Count;

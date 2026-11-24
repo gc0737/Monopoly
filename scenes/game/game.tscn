@@ -21,6 +21,7 @@
 [ext_resource type="PackedScene" uid="uid://1g62jc6wxryg" path="res://scenes/objects/hotel_marker.tscn" id="18_10c2w"]
 [ext_resource type="PackedScene" uid="uid://crx0j8q82ihyf" path="res://scenes/objects/house_marker.tscn" id="19_pg2xm"]
 [ext_resource type="Script" uid="uid://cwhh2fygyd88e" path="res://scenes/game/BoardController.cs" id="20_pg2xm"]
+[ext_resource type="Script" uid="uid://bixnkegqt47ne" path="res://scenes/game/ChancePopUp.cs" id="22_1iff4"]
 [ext_resource type="PackedScene" uid="uid://bxpq8vr3ygivu" path="res://scenes/objects/dice_roll_screen.tscn" id="22_8b66f"]
 
 [node name="Game" type="Node2D" unique_id=2078789937]
@@ -157,7 +158,21 @@ ChancePopup = NodePath("../ChancePopUp")
 [node name="ChancePopUp" type="AcceptDialog" parent="." unique_id=779367484]
 oversampling_override = 1.0
 position = Vector2i(0, 36)
+size = Vector2i(336, 277)
 visible = true
+script = ExtResource("22_1iff4")
+
+[node name="VBoxContainer" type="VBoxContainer" parent="ChancePopUp" unique_id=547655728]
+offset_left = 8.0
+offset_top = 8.0
+offset_right = 328.0
+offset_bottom = 228.0
+
+[node name="CardImage" type="TextureRect" parent="ChancePopUp/VBoxContainer" unique_id=782446827]
+custom_minimum_size = Vector2(320, 220)
+layout_mode = 2
+expand_mode = 1
+stretch_mode = 5
 
 [node name="DiceRollScreen" parent="." unique_id=1250823742 instance=ExtResource("22_8b66f")]
 offset_left = -352.0

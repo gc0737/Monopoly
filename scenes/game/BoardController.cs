@@ -13,12 +13,9 @@ public partial class BoardController : Node2D
 	private const int PassGoMoney = 200;
 	private const int JailSpace = 10;
 
-	// Exact tile centers, in board order:
-	// Space 0 = GO, Space 1 = next tile, etc.
 	[Export]
 	public Godot.Collections.Array<Node2D> BoardSpaceMarkers = new();
 
-	// Fallback if exact markers are not assigned
 	[Export] public Node2D GO;
 	[Export] public Node2D TopLeft;
 	[Export] public Node2D TopRight;
@@ -105,7 +102,7 @@ public partial class BoardController : Node2D
 		"Collect a $75 bonus.",
 		"Pay a $35 fine.",
 		"Move back 3 spaces.",
-        "Collect $150 from the bank."
+		"Collect $150 from the bank."
 	};
 
 	// ====================================
@@ -114,7 +111,6 @@ public partial class BoardController : Node2D
 
 	public override void _Ready()
 	{
-		// Check if all 40 exact tile markers exist
 		_useExactMarkers =
 			BoardSpaceMarkers.Count == TotalSpaces;
 
@@ -135,7 +131,7 @@ public partial class BoardController : Node2D
 			GD.PushWarning(
 				"Using four-corner movement. " +
 				"For accurate positioning, assign " +
-                "all 40 BoardSpaceMarkers."
+				"all 40 BoardSpaceMarkers."
 			);
 
 			if (GO == null ||
@@ -145,7 +141,7 @@ public partial class BoardController : Node2D
 			{
 				GD.PushError(
 					"Assign all 40 tile markers OR " +
-                    "the four board corner markers."
+					"the four board corner markers."
 				);
 				return;
 			}
@@ -173,7 +169,6 @@ public partial class BoardController : Node2D
 		_hasJailFreeCard = new bool[Tokens.Count];
 		_inJail = new bool[Tokens.Count];
 
-		// Start every token on GO
 		for (int i = 0; i < Tokens.Count; i++)
 		{
 			_playerPositions[i] = 0;
@@ -194,7 +189,7 @@ public partial class BoardController : Node2D
 		_readyToRoll = true;
 
 		ShowStatus(
-            "Player 1's turn. Press R to roll!"
+			"Player 1's turn. Press R to roll!"
 		);
 	}
 
@@ -255,7 +250,6 @@ public partial class BoardController : Node2D
 				$"rolled {die1} + {die2} = {total}"
 			);
 
-			// Move exactly the dice total
 			await MoveTokenSteps(
 				movingPlayer,
 				total
@@ -269,14 +263,12 @@ public partial class BoardController : Node2D
 				$"landed on space {landedSpace}"
 			);
 
-			// Apply the correct landing event
 			string landingMessage =
 				await HandleLanding(
 					movingPlayer,
 					landedSpace
 				);
 
-			// Switch to the next player
 			_currentPlayer =
 				(_currentPlayer + 1) % Tokens.Count;
 
@@ -430,7 +422,7 @@ public partial class BoardController : Node2D
 		{
 			sprite =
 				dieNode.GetNodeOrNull<Sprite2D>(
-                    "Sprite2D"
+					"Sprite2D"
 				);
 		}
 
@@ -482,7 +474,6 @@ public partial class BoardController : Node2D
 				destination
 			);
 
-			// Only update after reaching the tile
 			_playerPositions[playerIndex] =
 				nextSpace;
 
@@ -492,7 +483,7 @@ public partial class BoardController : Node2D
 
 				GD.Print(
 					$"Player {playerIndex + 1} " +
-                    "collected $200 passing GO."
+					"collected $200 passing GO."
 				);
 
 				UpdateMoneyUI();
@@ -556,17 +547,10 @@ public partial class BoardController : Node2D
 			((space % TotalSpaces) + TotalSpaces)
 			% TotalSpaces;
 
-		// Preferred method:
-		// Use the actual center of each tile.
 		if (_useExactMarkers)
 		{
 			return BoardSpaceMarkers[space].GlobalPosition;
 		}
-
-		// Fallback for older scenes:
-		// Assumes GO at bottom-left,
-		// moving up, then right, then down,
-		// and finally left back to GO.
 
 		if (space <= 10)
 		{
@@ -606,14 +590,13 @@ public partial class BoardController : Node2D
 		int playerIndex,
 		int space)
 	{
-		// Chance ONLY on the three Chance spaces
 		if (space == ChanceSpace1 ||
 			space == ChanceSpace2 ||
 			space == ChanceSpace3)
 		{
 			ShowStatus(
 				$"Player {playerIndex + 1} " +
-                "landed on Chance!"
+				"landed on Chance!"
 			);
 
 			string cardResult =
@@ -623,7 +606,6 @@ public partial class BoardController : Node2D
 				   $"Balance: ${_playerMoney[playerIndex]}";
 		}
 
-		// Normal spaces do NOT trigger Chance.
 		if (space == 0)
 		{
 			return $"Player {playerIndex + 1} " +
@@ -636,7 +618,6 @@ public partial class BoardController : Node2D
 				   "is just visiting Jail.";
 		}
 
-		// Other board spaces
 		return $"Player {playerIndex + 1} " +
 			   $"landed on space {space}.";
 	}
@@ -666,7 +647,6 @@ public partial class BoardController : Node2D
 				new Vector2I(520, 220)
 			);
 
-			// Pause gameplay while popup is open
 			while (ChancePopup.Visible)
 			{
 				await ToSignal(
@@ -676,7 +656,6 @@ public partial class BoardController : Node2D
 			}
 		}
 
-		// Apply the effect after closing popup
 		await ApplyChanceCard(
 			playerIndex,
 			cardIndex
@@ -698,7 +677,6 @@ public partial class BoardController : Node2D
 		switch (cardIndex)
 		{
 			case 0:
-				// Advance to GO
 				int stepsToGo =
 					(TotalSpaces -
 					 _playerPositions[playerIndex])
@@ -726,7 +704,6 @@ public partial class BoardController : Node2D
 				break;
 
 			case 3:
-				// Go directly to Jail
 				_playerPositions[playerIndex] = JailSpace;
 				_inJail[playerIndex] = true;
 
@@ -745,7 +722,6 @@ public partial class BoardController : Node2D
 				break;
 
 			case 6:
-				// Keep Get Out of Jail Free
 				_hasJailFreeCard[playerIndex] = true;
 				break;
 

@@ -1,18 +1,17 @@
 using System.Collections.Generic;
 
-//represents a single participant (human or AI) in a monopoly game
-//GODOT UI: use Id, Name, Money, IsInJail, and Properties to populate each players HUD panel
+//represents a single player (human or AI) tracked by GameManager & aligned with BoardControllers player index
 public class Player
 {
-    //unique identifier used to match players with spawned tokens in BoardController (for example, p1, bot1)
+    //unique identifier ('p1', 'bot1', etc) used by GameManager and UI panels 
     public string Id { get; set; }
-    //display name shown in the game log, turn indicator, and player HUD panels
+    //display name (correlates with 'Player {movingPlayer + 1}' in BoardController status messages)
     public string Name { get; set; }
     //true if controlled automatically by GameController's bot logic; false for human players
     public bool IsBot { get; set; }
     //current cash balance in dollars; players start with $1,500 and go bankrupt if Money drops below $0
     public int Money { get; set; } = 1500;
-    //current board tile index (0-39), starting on GO at index 0
+    //current board space index (0-39) starting at GO (0) just like BoardController/_playerPositions
     public int Position { get; set; } = 0;
     //true while the player is serving a jail sentence (must resolve via JailChoice before rolling normally)
     public bool IsInJail { get; set; } = false;
@@ -35,7 +34,8 @@ public class Player
     //prefer GameManager.ChargePlayer for rent, taxes, bail and fines so bankruptcy checks run automatically
     public void AdjustMoney(int amount) => Money += amount;
 
-    //advances the player clockwise by spaces around totalBoardSize (40) and returns true if GO was passed or landed on
+    //advances clockwise by 'spaces' around 'totalBoardSize' (40) matching BoardControllers % 40 step wrapping
+    //returns true if player passed or landed on GO
     public bool Move(int spaces, int totalBoardSize = 40)
     {
         int totalSteps = Position + spaces;

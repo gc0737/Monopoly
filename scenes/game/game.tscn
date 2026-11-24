@@ -17,6 +17,7 @@
 [ext_resource type="PackedScene" uid="uid://cqncsdfs8n3ex" path="res://scenes/objects/buttons/pay.tscn" id="10_5v6r0"]
 [ext_resource type="PackedScene" uid="uid://brqsqv3movyph" path="res://scenes/objects/logo.tscn" id="11_kp23o"]
 [ext_resource type="PackedScene" uid="uid://cnfsfxawdn7ov" path="res://scenes/objects/buttons/buy.tscn" id="11_uyinl"]
+[ext_resource type="PackedScene" uid="uid://cfu17r3eqs3ur" path="res://scenes/objects/buttons/roll.tscn" id="15_3jaai"]
 [ext_resource type="PackedScene" uid="uid://cfn7032fcfkkj" path="res://scenes/objects/buttons/chance_btn.tscn" id="16_3xj4h"]
 [ext_resource type="PackedScene" uid="uid://1g62jc6wxryg" path="res://scenes/objects/hotel_marker.tscn" id="18_10c2w"]
 [ext_resource type="PackedScene" uid="uid://crx0j8q82ihyf" path="res://scenes/objects/house_marker.tscn" id="19_pg2xm"]
@@ -82,24 +83,34 @@ offset_bottom = 72.0
 offset_left = 992.0
 offset_right = 1295.0
 offset_bottom = 239.0
+disabled = true
 
 [node name="houses" parent="Buttons" unique_id=1696108350 instance=ExtResource("9_4j704")]
 offset_left = 992.0
 offset_top = 208.0
 offset_right = 1292.0
 offset_bottom = 401.0
+disabled = true
 
 [node name="community_card_btn" parent="Buttons" unique_id=906161647 instance=ExtResource("10_4j704")]
 offset_left = 408.0
 offset_top = 480.0
 offset_right = 623.0
 offset_bottom = 580.0
+disabled = true
 
 [node name="chance_btn" parent="Buttons" unique_id=1275208708 instance=ExtResource("16_3xj4h")]
 offset_left = 656.0
 offset_top = 136.0
 offset_right = 871.0
 offset_bottom = 236.0
+disabled = true
+
+[node name="roll" parent="Buttons" unique_id=1329708427 instance=ExtResource("15_3jaai")]
+offset_left = 1016.0
+offset_top = 544.0
+offset_right = 1256.0
+offset_bottom = 608.0
 
 [node name="Tokens" type="Node" parent="." unique_id=668043844]
 

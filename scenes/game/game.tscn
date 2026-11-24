@@ -21,6 +21,7 @@
 [ext_resource type="PackedScene" uid="uid://1g62jc6wxryg" path="res://scenes/objects/hotel_marker.tscn" id="18_10c2w"]
 [ext_resource type="PackedScene" uid="uid://crx0j8q82ihyf" path="res://scenes/objects/house_marker.tscn" id="19_pg2xm"]
 [ext_resource type="Script" uid="uid://cwhh2fygyd88e" path="res://scenes/game/BoardController.cs" id="20_pg2xm"]
+[ext_resource type="PackedScene" uid="uid://bxpq8vr3ygivu" path="res://scenes/objects/dice_roll_screen.tscn" id="22_8b66f"]
 
 [node name="Game" type="Node2D" unique_id=2078789937]
 
@@ -157,3 +158,9 @@ ChancePopup = NodePath("../ChancePopUp")
 oversampling_override = 1.0
 position = Vector2i(0, 36)
 visible = true
+
+[node name="DiceRollScreen" parent="." unique_id=1250823742 instance=ExtResource("22_8b66f")]
+offset_left = -352.0
+offset_top = 336.0
+offset_right = -187.0
+offset_bottom = 396.0

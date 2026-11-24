@@ -57,6 +57,8 @@ Button/styles/disabled = SubResource("StyleBoxFlat_7ehlg")
 Button/styles/hover = SubResource("StyleBoxFlat_r3v42")
 Button/styles/normal = SubResource("StyleBoxFlat_ibjym")
 Button/styles/pressed = SubResource("StyleBoxFlat_jrdhs")
+Label/styles/focus = null
+Label/styles/normal = SubResource("StyleBoxFlat_ibjym")
 
 [node name="auction" type="Button" unique_id=858086788]
 offset_right = 240.0

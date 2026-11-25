@@ -187,11 +187,4 @@ offset_top = 336.0
 offset_right = -187.0
 offset_bottom = 396.0
 
-<<<<<<< Updated upstream
-[node name="DiceRollAnimator" type="Node" parent="." unique_id=870074754 node_paths=PackedStringArray("DiceOne", "DiceTwo")]
-script = ExtResource("24_1iff4")
-DiceOne = NodePath("../Dice")
-DiceTwo = NodePath("../Dice2")
-=======
 [editable path="GameplayUI"]
->>>>>>> Stashed changes

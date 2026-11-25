@@ -5,7 +5,6 @@
 [ext_resource type="PackedScene" uid="uid://bqhjlae476qao" path="res://scenes/objects/dice.tscn" id="2_kelw5"]
 [ext_resource type="PackedScene" uid="uid://ekjoy0h4i5er" path="res://scenes/objects/tokens/token_1.tscn" id="3_lfrn8"]
 [ext_resource type="PackedScene" uid="uid://dldxfcjhrloqk" path="res://scenes/objects/tokens/token_2.tscn" id="4_5i0tg"]
-[ext_resource type="Script" uid="uid://bm6obf4ecmcbq" path="res://scenes/objects/Dice.cs" id="4_gc57s"]
 [ext_resource type="PackedScene" uid="uid://b5jq3g3lukcmm" path="res://scenes/objects/tokens/token_3.tscn" id="5_5i0tg"]
 [ext_resource type="PackedScene" uid="uid://djwf8uuq5nbn7" path="res://scenes/objects/buttons/auction.tscn" id="6_5v6r0"]
 [ext_resource type="PackedScene" uid="uid://becw3ub0ge88r" path="res://scenes/objects/tokens/token_4.tscn" id="6_bdhmt"]
@@ -21,10 +20,10 @@
 [ext_resource type="PackedScene" uid="uid://cfn7032fcfkkj" path="res://scenes/objects/buttons/chance_btn.tscn" id="16_3xj4h"]
 [ext_resource type="PackedScene" uid="uid://1g62jc6wxryg" path="res://scenes/objects/hotel_marker.tscn" id="18_10c2w"]
 [ext_resource type="PackedScene" uid="uid://crx0j8q82ihyf" path="res://scenes/objects/house_marker.tscn" id="19_pg2xm"]
-[ext_resource type="Script" uid="uid://cwhh2fygyd88e" path="res://scenes/game/BoardController.cs" id="20_pg2xm"]
-[ext_resource type="Script" uid="uid://bixnkegqt47ne" path="res://scenes/game/ChancePopUp.cs" id="22_1iff4"]
+[ext_resource type="Script" uid="uid://cwhh2fygyd88e" path="res://scripts/BoardController.cs" id="20_pg2xm"]
+[ext_resource type="Script" uid="uid://bixnkegqt47ne" path="res://scripts/ChancePopUp.cs" id="22_1iff4"]
 [ext_resource type="PackedScene" uid="uid://bxpq8vr3ygivu" path="res://scenes/objects/dice_roll_screen.tscn" id="22_8b66f"]
-[ext_resource type="Script" uid="uid://b68nm7r6vgb6r" path="res://scenes/game/DiceRollAnimator.cs" id="24_1iff4"]
+[ext_resource type="Script" uid="uid://b68nm7r6vgb6r" path="res://scripts/DiceRollAnimator.cs" id="24_1iff4"]
 
 [node name="Game" type="Node2D" unique_id=2078789937]
 
@@ -40,11 +39,9 @@ scale = Vector2(3.54, 3.73)
 
 [node name="Dice" parent="." unique_id=1045027224 instance=ExtResource("2_kelw5")]
 position = Vector2(1048, 488)
-script = ExtResource("4_gc57s")
 
 [node name="Dice2" parent="." unique_id=1696079679 instance=ExtResource("2_kelw5")]
 position = Vector2(1112, 488)
-script = ExtResource("4_gc57s")
 
 [node name="logo" parent="." unique_id=1477832261 instance=ExtResource("11_kp23o")]
 position = Vector2(640, 336)
@@ -154,10 +151,9 @@ position = Vector2(941, 57)
 [node name="BottomRight" type="Marker2D" parent="BoardCorners" unique_id=192789064]
 position = Vector2(942, 659)
 
-[node name="BoardController" type="Node2D" parent="." unique_id=1147804255 node_paths=PackedStringArray("BoardSpaceMarkers", "GO", "TopLeft", "TopRight", "BottomRight", "Tokens", "DiceOne", "DiceTwo", "ChancePopup")]
+[node name="BoardController" type="Node2D" parent="." unique_id=1147804255 node_paths=PackedStringArray("GO", "TopLeft", "TopRight", "BottomRight", "Tokens", "DiceOne", "DiceTwo")]
 position = Vector2(332, 253)
 script = ExtResource("20_pg2xm")
-BoardSpaceMarkers = [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null]
 GO = NodePath("../BoardCorners/GO")
 TopLeft = NodePath("../BoardCorners/TopLeft")
 TopRight = NodePath("../BoardCorners/TopRight")
@@ -166,13 +162,11 @@ Tokens = [NodePath("../Tokens/token_1"), NodePath("../Tokens/token_2"), NodePath
 DiceOne = NodePath("../Dice")
 DiceTwo = NodePath("../Dice2")
 DiceFaces = Array[Texture2D]([null, null, null, null, null, null])
-ChancePopup = NodePath("../ChancePopUp")
 
 [node name="ChancePopUp" type="AcceptDialog" parent="." unique_id=779367484]
 oversampling_override = 1.0
 position = Vector2i(0, 36)
 size = Vector2i(336, 277)
-visible = true
 script = ExtResource("22_1iff4")
 
 [node name="VBoxContainer" type="VBoxContainer" parent="ChancePopUp" unique_id=547655728]

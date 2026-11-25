@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://ck0pk1f2o3hwr"]
 
 [ext_resource type="Texture2D" uid="uid://3f4l3m03ap1p" path="res://assets/board/wood_1.png" id="1_ll27a"]
-[ext_resource type="Script" uid="uid://vrsduls5dc7x" path="res://scenes/game/TitleController.cs" id="1_yms6h"]
+[ext_resource type="Script" uid="uid://vrsduls5dc7x" path="res://scripts/TitleController.cs" id="1_yms6h"]
 [ext_resource type="PackedScene" uid="uid://doow0nxh6rwvt" path="res://scenes/objects/tokens/token_2_btn.tscn" id="2_soo7c"]
 [ext_resource type="PackedScene" uid="uid://bv1yw1hds2dgh" path="res://scenes/objects/buttons/start.tscn" id="3_d6f7d"]
 [ext_resource type="PackedScene" uid="uid://cql82hd16rev0" path="res://scenes/objects/tokens/token_3_btn.tscn" id="3_w85p6"]

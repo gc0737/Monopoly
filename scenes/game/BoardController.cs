@@ -792,7 +792,6 @@ public partial class BoardController : Node2D
 
 	// ====================================
 	// APPLY CHANCE CARD EFFECT
-	// ====================================
 
 	private async Task ApplyChanceCard(
 		int playerIndex,
@@ -897,7 +896,6 @@ public partial class BoardController : Node2D
 
 	// ====================================
 	// UPDATE PLAYER MONEY
-	// ====================================
 
 	private void UpdateMoneyUI()
 	{
@@ -917,9 +915,7 @@ public partial class BoardController : Node2D
 		}
 	}
 
-	// ====================================
 	// GAME STATUS
-	// ====================================
 
 	private void ShowStatus(string message)
 	{

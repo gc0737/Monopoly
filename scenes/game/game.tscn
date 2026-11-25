@@ -5,7 +5,6 @@
 [ext_resource type="PackedScene" uid="uid://bqhjlae476qao" path="res://scenes/objects/dice.tscn" id="2_kelw5"]
 [ext_resource type="PackedScene" uid="uid://ekjoy0h4i5er" path="res://scenes/objects/tokens/token_1.tscn" id="3_lfrn8"]
 [ext_resource type="PackedScene" uid="uid://dldxfcjhrloqk" path="res://scenes/objects/tokens/token_2.tscn" id="4_5i0tg"]
-[ext_resource type="Script" uid="uid://bm6obf4ecmcbq" path="res://scenes/objects/Dice.cs" id="4_gc57s"]
 [ext_resource type="PackedScene" uid="uid://b5jq3g3lukcmm" path="res://scenes/objects/tokens/token_3.tscn" id="5_5i0tg"]
 [ext_resource type="PackedScene" uid="uid://djwf8uuq5nbn7" path="res://scenes/objects/buttons/auction.tscn" id="6_5v6r0"]
 [ext_resource type="PackedScene" uid="uid://becw3ub0ge88r" path="res://scenes/objects/tokens/token_4.tscn" id="6_bdhmt"]
@@ -28,22 +27,20 @@
 [node name="Game" type="Node2D" unique_id=2078789937]
 
 [node name="table" parent="." unique_id=1235757336 instance=ExtResource("1_bdhmt")]
-position = Vector2(103.999985, 371)
-scale = Vector2(3.54, 3.73)
+position = Vector2(103.999985, 359.00003)
+scale = Vector2(3.54, 3.5900006)
 
 [node name="table2" parent="." unique_id=1923345710 instance=ExtResource("1_bdhmt")]
-position = Vector2(1176, 368)
-scale = Vector2(3.54, 3.73)
+position = Vector2(1176, 360.50003)
+scale = Vector2(3.54, 3.5850003)
 
 [node name="Board" parent="." unique_id=68322557 instance=ExtResource("1_sul5r")]
 
 [node name="Dice" parent="." unique_id=1045027224 instance=ExtResource("2_kelw5")]
 position = Vector2(1048, 488)
-script = ExtResource("4_gc57s")
 
 [node name="Dice2" parent="." unique_id=1696079679 instance=ExtResource("2_kelw5")]
 position = Vector2(1112, 488)
-script = ExtResource("4_gc57s")
 
 [node name="logo" parent="." unique_id=1477832261 instance=ExtResource("11_kp23o")]
 position = Vector2(640, 336)
@@ -171,6 +168,7 @@ offset_right = 328.0
 offset_bottom = 228.0
 
 [node name="CardImage" type="TextureRect" parent="ChancePopUp/VBoxContainer" unique_id=782446827]
+visible = false
 custom_minimum_size = Vector2(320, 220)
 layout_mode = 2
 expand_mode = 1

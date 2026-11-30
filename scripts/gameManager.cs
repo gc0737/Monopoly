@@ -95,6 +95,20 @@ public class GameManager
         }
     }
 
+    // Rolls the authoritative dice and uses the existing movement/rules pipeline.
+    public void RollAndMove()
+    {
+        if (Players.Count <= 1 ||
+            CurrentPhase != TurnPhase.WaitingForRoll)
+        {
+            return;
+        }
+
+        var (die1, die2) = Dice.Roll();
+
+        ApplyRollAndMove(die1, die2);
+    }
+
     //applies an already rolled (die1, die2) pair from BoardController so BoardController keeps its dice/hop animation
     //NOTE: if BoardController already hopped the token visually to 'expectedLandedSpace', pass it here so GameManager stays synced with BoardControllers visual position while still awarding GO/ resolving rules 
     public void ApplyRollAndMove(int die1, int die2, int? expectedLandedSpace = null)

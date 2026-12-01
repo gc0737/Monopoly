@@ -13,8 +13,10 @@
 [ext_resource type="FontFile" uid="uid://747xwjrgdtkv" path="res://assets/text/MONOPOLY_INLINE.ttf" id="10_nr0a8"]
 [ext_resource type="FontFile" uid="uid://dwv8mswev2w80" path="res://assets/text/Manbow Solid.otf" id="11_a3fna"]
 
-[node name="Title" type="Node2D" unique_id=1072375837]
+[node name="Title" type="Node2D" unique_id=1072375837 node_paths=PackedStringArray("IPAddress", "ConnectionStatus")]
 script = ExtResource("1_yms6h")
+IPAddress = NodePath("MultiplayerControl/IPAddress")
+ConnectionStatus = NodePath("Hosting")
 
 [node name="title" type="Sprite2D" parent="." unique_id=1502134787]
 position = Vector2(640, 360)
@@ -90,6 +92,15 @@ offset_bottom = 543.0
 theme_override_fonts/font = ExtResource("10_nr0a8")
 theme_override_font_sizes/font_size = 30
 text = "Name"
+
+[node name="IPAddress" type="LineEdit" parent="MultiplayerControl" unique_id=1966234395]
+layout_mode = 0
+offset_left = 588.0
+offset_top = 658.0
+offset_right = 686.0
+offset_bottom = 689.0
+text = "127.0.0.1"
+placeholder_text = "Enter host IP address"
 
 [node name="Hosting" type="Label" parent="." unique_id=851931126]
 offset_left = 1368.0

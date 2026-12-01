@@ -6,450 +6,459 @@ using System.Threading.Tasks;
 
 public enum GameSetupMode
 {
-    Multiplayer, // local hot-seat, not network multiplayer
-    SinglePlayer
+	Multiplayer, // local hot-seat, not network multiplayer
+	SinglePlayer
 }
 
 // The only controller allowed to start game actions and advance turns.
 public partial class GameController : Node
 {
-    [Export] public GameSetupMode SetupMode = GameSetupMode.SinglePlayer;
-    [Export(PropertyHint.Range, "2,4,1")] public int HumanPlayerCount = 2;
-    [Export] public float BotActionDelaySeconds = 0.65f;
-    [Export] public BoardController BoardView;
+	[Export] public GameSetupMode SetupMode = GameSetupMode.SinglePlayer;
+	[Export(PropertyHint.Range, "2,4,1")] public int HumanPlayerCount = 2;
+	[Export] public float BotActionDelaySeconds = 0.65f;
+	[Export] public BoardController BoardView;
 
-    // RollButton is optional here; by default uses BoardView.RollButton.
-    [Export] public Button RollButton;
-    [Export] public Button EndTurnButton;
-    [Export] public Control BuyPropertyModal;
-    [Export] public Control JailChoiceModal;
-    [Export] public Control AuctionModal;
+	// RollButton is optional here; by default uses BoardView.RollButton.
+	[Export] public Button RollButton;
+	[Export] public Button EndTurnButton;
+	[Export] public Control BuyPropertyModal;
+	[Export] public Control JailChoiceModal;
+	[Export] public Control AuctionModal;
 
-    // Optional references to the buttons inside your existing modals.
-    [Export] public Button BuyPropertyButton;
-    [Export] public Button DeclinePropertyButton;
-    [Export] public Button PayBailButton;
-    [Export] public Button UseJailCardButton;
-    [Export] public Button RollForDoublesButton;
-    [Export] public Label PendingPropertyLabel;
-    [Export] public Button AuctionPassButton;
-    [Export] public Button AuctionConfirmButton;
-    [Export] public OptionButton AuctionWinnerSelect;
-    [Export] public SpinBox AuctionBidInput;
+	// Optional references to the buttons inside your existing modals.
+	[Export] public Button BuyPropertyButton;
+	[Export] public Button DeclinePropertyButton;
+	[Export] public Button PayBailButton;
+	[Export] public Button UseJailCardButton;
+	[Export] public Button RollForDoublesButton;
+	[Export] public Label PendingPropertyLabel;
+	[Export] public Button AuctionPassButton;
+	[Export] public Button AuctionConfirmButton;
+	[Export] public OptionButton AuctionWinnerSelect;
+	[Export] public SpinBox AuctionBidInput;
 
-    private GameManager _game;
-    private Button _activeRollButton;
-    private bool _initialized;
-    private bool _runningAction;
-    private bool _isBotActionScheduled;
-    private bool _failed;
-    private bool _exiting;
-    private string _lastLog = "";
-    private readonly Queue<Func<Task>> _visualQueue = new();
+	private GameManager _game;
+	private Button _activeRollButton;
+	private bool _initialized;
+	private bool _runningAction;
+	private bool _isBotActionScheduled;
+	private bool _failed;
+	private bool _exiting;
+	private string _lastLog = "";
+	private readonly Queue<Func<Task>> _visualQueue = new();
 
-    public override void _Ready()
-    {
-        // Allow all sibling/child scene nodes to finish _Ready first.
-        Callable.From(InitializeGame).CallDeferred();
-    }
+	public override void _Ready()
+	{
+		GD.Print("GameController _Ready reached.");
+		// Allow all sibling/child scene nodes to finish _Ready first.
+		Callable.From(InitializeGame).CallDeferred();
+	}
 
-    private void InitializeGame()
-    {
-        if (_initialized || _exiting) return;
-        if (BoardView == null)
-        {
-            GD.PushError("Assign BoardView on GameController in the Inspector.");
-            return;
-        }
-        var players = BuildPlayers();
-        _game = new GameManager(players);
-        if (!BoardView.InitializePlayers(_game.Players)) return;
+	private void InitializeGame()
+	{
+		if (_initialized || _exiting) return;
+		if (BoardView == null)
+		{
+			GD.PushError("Assign BoardView on GameController in the Inspector.");
+			return;
+		}
+		var players = BuildPlayers();
+		_game = new GameManager(players);
+		if (!BoardView.InitializePlayers(_game.Players))
+		{
+			GD.PushError("GameController initialization stopped. Check BoardController token and marker assignments.");
+			return;
+		}
 
-        _activeRollButton = RollButton ?? BoardView.RollButton;
-        if (_activeRollButton != null)
-        {
-            _activeRollButton.Pressed += RequestRoll;
-            GD.Print($"Roll button connected: {_activeRollButton.GetPath()}");
-        }
-        else
-        {
-            GD.PushWarning("No Roll button assigned to GameController or BoardController. Press R to test rolling.");
-        }
-        if (EndTurnButton != null) EndTurnButton.Pressed += RequestEndTurn;
-        if (BuyPropertyButton != null) BuyPropertyButton.Pressed += BuyProperty;
-        if (DeclinePropertyButton != null) DeclinePropertyButton.Pressed += DeclineProperty;
-        if (PayBailButton != null) PayBailButton.Pressed += PayBail;
-        if (UseJailCardButton != null) UseJailCardButton.Pressed += UseJailCard;
-        if (RollForDoublesButton != null) RollForDoublesButton.Pressed += RollForDoubles;
-        if (AuctionPassButton != null) AuctionPassButton.Pressed += PassAuction;
-        if (AuctionConfirmButton != null) AuctionConfirmButton.Pressed += ConfirmAuction;
+		_activeRollButton = RollButton ?? BoardView.RollButton;
+		if (_activeRollButton != null)
+		{
+			_activeRollButton.Pressed += RequestRoll;
+			GD.Print($"Roll button connected: {_activeRollButton.GetPath()}");
+		}
+		else
+		{
+			GD.PushWarning("No Roll button assigned to GameController or BoardController. Press R to test rolling.");
+		}
+		if (EndTurnButton != null) EndTurnButton.Pressed += RequestEndTurn;
+		if (BuyPropertyButton != null) BuyPropertyButton.Pressed += BuyProperty;
+		if (DeclinePropertyButton != null) DeclinePropertyButton.Pressed += DeclineProperty;
+		if (PayBailButton != null) PayBailButton.Pressed += PayBail;
+		if (UseJailCardButton != null) UseJailCardButton.Pressed += UseJailCard;
+		if (RollForDoublesButton != null) RollForDoublesButton.Pressed += RollForDoubles;
+		if (AuctionPassButton != null) AuctionPassButton.Pressed += PassAuction;
+		if (AuctionConfirmButton != null) AuctionConfirmButton.Pressed += ConfirmAuction;
 
-        // Subscribe to actual game events, not a second copy of game rules.
-        _game.OnDiceRolled += HandleDiceRolled;
-        _game.OnTokenTravel += HandleTokenTravel;
-        _game.OnMoneyChanged += HandleMoneyChanged;
-        _game.OnCardPresented += HandleCardPresented;
-        _game.OnGameLog += HandleGameLog;
-        _game.OnPhaseChanged += HandlePhaseChanged;
-        _game.OnPlayerBankrupt += HandleBankruptcy;
+		// Subscribe to actual game events, not a second copy of game rules.
+		_game.OnDiceRolled += HandleDiceRolled;
+		_game.OnTokenTravel += HandleTokenTravel;
+		_game.OnMoneyChanged += HandleMoneyChanged;
+		_game.OnCardPresented += HandleCardPresented;
+		_game.OnGameLog += HandleGameLog;
+		_game.OnPhaseChanged += HandlePhaseChanged;
+		_game.OnPlayerBankrupt += HandleBankruptcy;
 
-        _initialized = true;
-        RefreshTurnUI();
-        GD.Print("GameController and BoardController connected.");
-    }
+		_initialized = true;
+		RefreshTurnUI();
+		GD.Print("GameController and BoardController connected.");
+	}
 
-    private List<Player> BuildPlayers()
-    {
-        var players = new List<Player>();
-        if (SetupMode == GameSetupMode.SinglePlayer)
-        {
-            players.Add(new Player("p1", "Player 1", isBot: false));
-            for (int i = 1; i <= 3; i++)
-                players.Add(new Player($"bot{i}", $"Bot {i}", isBot: true));
-        }
-        else
-        {
-            int count = Math.Clamp(HumanPlayerCount, 2, 4);
-            for (int i = 1; i <= count; i++)
-                players.Add(new Player($"p{i}", $"Player {i}", isBot: false));
-        }
-        return players;
-    }
+	private List<Player> BuildPlayers()
+	{
+		var players = new List<Player>();
+		if (SetupMode == GameSetupMode.SinglePlayer)
+		{
+			players.Add(new Player("p1", "Player 1", isBot: false));
+			for (int i = 1; i <= 3; i++)
+				players.Add(new Player($"bot{i}", $"Bot {i}", isBot: true));
+		}
+		else
+		{
+			int count = Math.Clamp(HumanPlayerCount, 2, 4);
+			for (int i = 1; i <= count; i++)
+				players.Add(new Player($"p{i}", $"Player {i}", isBot: false));
+		}
+		return players;
+	}
 
-    private bool GameActive => _initialized && !_failed && !_exiting &&
-        _game != null && _game.Players.Count > 1;
+	private bool GameActive => _initialized && !_failed && !_exiting &&
+		_game != null && _game.Players.Count > 1;
 
-    private bool IsCurrentPlayerBot => GameActive && _game.CurrentPlayer.IsBot;
+	private bool IsCurrentPlayerBot => GameActive && _game.CurrentPlayer.IsBot;
 
-    private bool CanHumanAct(TurnPhase phase) => GameActive && !_runningAction &&
-        !IsCurrentPlayerBot && _game.CurrentPhase == phase;
+	private bool CanHumanAct(TurnPhase phase) => GameActive && !_runningAction &&
+		!IsCurrentPlayerBot && _game.CurrentPhase == phase;
 
-    public override void _UnhandledInput(InputEvent input)
-    {
-        if (input is not InputEventKey key || !key.Pressed || key.Echo) return;
-        if (key.Keycode == Key.R && CanHumanAct(TurnPhase.WaitingForRoll))
-        {
-            RequestRoll();
-            GetViewport().SetInputAsHandled();
-        }
-        else if (key.Keycode == Key.E && CanHumanAct(TurnPhase.TurnComplete))
-        {
-            RequestEndTurn();
-            GetViewport().SetInputAsHandled();
-        }
-    }
+	public override void _UnhandledInput(InputEvent input)
+	{
+		if (input is not InputEventKey key || !key.Pressed || key.Echo) return;
+		if (key.Keycode == Key.R && CanHumanAct(TurnPhase.WaitingForRoll))
+		{
+			RequestRoll();
+			GetViewport().SetInputAsHandled();
+		}
+		else if (key.Keycode == Key.E && CanHumanAct(TurnPhase.TurnComplete))
+		{
+			RequestEndTurn();
+			GetViewport().SetInputAsHandled();
+		}
+	}
 
-    // These methods can also be connected to UI button signals.
-    // Do not connect the same button both here and in the Godot Signals tab.
-    public void RequestRoll()
-    {
-        if (CanHumanAct(TurnPhase.WaitingForRoll))
-        {
-            GD.Print("ROLL REQUEST ACCEPTED");
-            _ = RunGameAction(_game.RollAndMove);
-        }
-    }
+	// These methods can also be connected to UI button signals.
+	// Do not connect the same button both here and in the Godot Signals tab.
+	public void RequestRoll()
+	{
+		if (CanHumanAct(TurnPhase.WaitingForRoll))
+		{
+			GD.Print("ROLL REQUEST ACCEPTED");
+			_ = RunGameAction(_game.RollAndMove);
+		}
+		else
+		{
+			GD.Print($"Roll ignored: initialized={_initialized}, busy={_runningAction}, phase={_game?.CurrentPhase}, bot={IsCurrentPlayerBot}");
+		}
+	}
 
-    public void RequestEndTurn()
-    {
-        if (CanHumanAct(TurnPhase.TurnComplete))
-            _ = RunGameAction(_game.EndTurn);
-    }
+	public void RequestEndTurn()
+	{
+		if (CanHumanAct(TurnPhase.TurnComplete))
+			_ = RunGameAction(_game.EndTurn);
+	}
 
-    public void BuyProperty() => SubmitPropertyDecision(true);
-    public void DeclineProperty() => SubmitPropertyDecision(false);
+	public void BuyProperty() => SubmitPropertyDecision(true);
+	public void DeclineProperty() => SubmitPropertyDecision(false);
 
-    private void SubmitPropertyDecision(bool buy)
-    {
-        if (CanHumanAct(TurnPhase.AwaitingPropertyDecision))
-            _ = RunGameAction(() => _game.ResolvePropertyDecision(buy));
-    }
+	private void SubmitPropertyDecision(bool buy)
+	{
+		if (CanHumanAct(TurnPhase.AwaitingPropertyDecision))
+			_ = RunGameAction(() => _game.ResolvePropertyDecision(buy));
+	}
 
-    public void PayBail() => SubmitJailChoice(JailChoice.PayBail);
-    public void UseJailCard() => SubmitJailChoice(JailChoice.UseCard);
-    public void RollForDoubles() => SubmitJailChoice(JailChoice.RollForDoubles);
+	public void PayBail() => SubmitJailChoice(JailChoice.PayBail);
+	public void UseJailCard() => SubmitJailChoice(JailChoice.UseCard);
+	public void RollForDoubles() => SubmitJailChoice(JailChoice.RollForDoubles);
 
-    private void SubmitJailChoice(JailChoice choice)
-    {
-        if (CanHumanAct(TurnPhase.AwaitingJailChoice))
-            _ = RunGameAction(() => _game.ProcessJailChoice(choice));
-    }
+	private void SubmitJailChoice(JailChoice choice)
+	{
+		if (CanHumanAct(TurnPhase.AwaitingJailChoice))
+			_ = RunGameAction(() => _game.ProcessJailChoice(choice));
+	}
 
-    public void PassAuction()
-    {
-        if (CanHumanAct(TurnPhase.AwaitingAuction) && _game.PendingProperty != null)
-            _ = RunGameAction(() => _game.FinalizeAuction(null, _game.PendingProperty, 0));
-    }
+	public void PassAuction()
+	{
+		if (CanHumanAct(TurnPhase.AwaitingAuction) && _game.PendingProperty != null)
+			_ = RunGameAction(() => _game.FinalizeAuction(null, _game.PendingProperty, 0));
+	}
 
-    // Local UI can enter the already-agreed auction winner and amount.
-    // This is not a full multi-bidder auction implementation.
-    public void ConfirmAuction()
-    {
-        if (!CanHumanAct(TurnPhase.AwaitingAuction) || _game.PendingProperty == null ||
-            AuctionWinnerSelect == null || AuctionBidInput == null) return;
-        int index = AuctionWinnerSelect.GetSelectedId();
-        int bid = (int)AuctionBidInput.Value;
-        if (index < 0 || index >= _game.Players.Count || bid <= 0 ||
-            bid > _game.Players[index].Money)
-        {
-            BoardView.ShowStatus("Select a valid auction winner and an affordable positive bid.");
-            return;
-        }
-        Player winner = _game.Players[index];
-        PropertyTile property = _game.PendingProperty;
-        _ = RunGameAction(() => _game.FinalizeAuction(winner, property, bid));
-    }
+	// Local UI can enter the already-agreed auction winner and amount.
+	// This is not a full multi-bidder auction implementation.
+	public void ConfirmAuction()
+	{
+		if (!CanHumanAct(TurnPhase.AwaitingAuction) || _game.PendingProperty == null ||
+			AuctionWinnerSelect == null || AuctionBidInput == null) return;
+		int index = AuctionWinnerSelect.GetSelectedId();
+		int bid = (int)AuctionBidInput.Value;
+		if (index < 0 || index >= _game.Players.Count || bid <= 0 ||
+			bid > _game.Players[index].Money)
+		{
+			BoardView.ShowStatus("Select a valid auction winner and an affordable positive bid.");
+			return;
+		}
+		Player winner = _game.Players[index];
+		PropertyTile property = _game.PendingProperty;
+		_ = RunGameAction(() => _game.FinalizeAuction(winner, property, bid));
+	}
 
-    // Run exactly one rules action. Its synchronous events enqueue visual work.
-    // Never unlock inputs or schedule another bot until all visuals finish.
-    private async Task RunGameAction(Action action)
-    {
-        if (!GameActive || _runningAction) return;
-        _runningAction = true;
-        RefreshTurnUI();
-        try
-        {
-            action();
-            while (_visualQueue.Count > 0 && !_exiting)
-            {
-                Func<Task> next = _visualQueue.Dequeue();
-                await next();
-            }
-        }
-        catch (Exception ex)
-        {
-            _failed = true;
-            _visualQueue.Clear();
-            GD.PushError("Game action failed: " + ex);
-        }
-        finally
-        {
-            _runningAction = false;
-            if (!_exiting) RefreshTurnUI();
-        }
-    }
+	// Run exactly one rules action. Its synchronous events enqueue visual work.
+	// Never unlock inputs or schedule another bot until all visuals finish.
+	private async Task RunGameAction(Action action)
+	{
+		if (!GameActive || _runningAction) return;
+		_runningAction = true;
+		RefreshTurnUI();
+		try
+		{
+			action();
+			while (_visualQueue.Count > 0 && !_exiting)
+			{
+				Func<Task> next = _visualQueue.Dequeue();
+				await next();
+			}
+		}
+		catch (Exception ex)
+		{
+			_failed = true;
+			_visualQueue.Clear();
+			GD.PushError("Game action failed: " + ex);
+		}
+		finally
+		{
+			_runningAction = false;
+			if (!_exiting) RefreshTurnUI();
+		}
+	}
 
-    private void HandleDiceRolled(int die1, int die2)
-    {
-        GD.Print($"GAME CONTROLLER RECEIVED DICE ROLL: {die1}, {die2}");
-        _visualQueue.Enqueue(() => BoardView.AnimateDice(die1, die2));
-    }
+	private void HandleDiceRolled(int die1, int die2)
+	{
+		GD.Print($"GAME CONTROLLER RECEIVED DICE ROLL: {die1}, {die2}");
+		_visualQueue.Enqueue(() => BoardView.AnimateDice(die1, die2));
+	}
 
-    private void HandleTokenTravel(Player player, int destination, int? steps)
-    {
-        string id = player.Id;
-        _visualQueue.Enqueue(() => BoardView.AnimatePlayerMovement(id, destination, steps));
-    }
+	private void HandleTokenTravel(Player player, int destination, int? steps)
+	{
+		string id = player.Id;
+		_visualQueue.Enqueue(() => BoardView.AnimatePlayerMovement(id, destination, steps));
+	}
 
-    private void HandleMoneyChanged(Player player, int balance)
-    {
-        string id = player.Id;
-        _visualQueue.Enqueue(() =>
-        {
-            BoardView.SetPlayerMoney(id, balance);
-            return Task.CompletedTask;
-        });
-    }
+	private void HandleMoneyChanged(Player player, int balance)
+	{
+		string id = player.Id;
+		_visualQueue.Enqueue(() =>
+		{
+			BoardView.SetPlayerMoney(id, balance);
+			return Task.CompletedTask;
+		});
+	}
 
-    private void HandleCardPresented(DeckType deck, Card card)
-    {
-        string description = card.Description;
-        bool isBot = _game.CurrentPlayer.IsBot;
-        _visualQueue.Enqueue(() => BoardView.ShowCard(deck, description, isBot));
-    }
+	private void HandleCardPresented(DeckType deck, Card card)
+	{
+		string description = card.Description;
+		bool isBot = _game.CurrentPlayer.IsBot;
+		_visualQueue.Enqueue(() => BoardView.ShowCard(deck, description, isBot));
+	}
 
-    private void HandleGameLog(string message)
-    {
-        GD.Print(message);
-        _visualQueue.Enqueue(() =>
-        {
-            _lastLog = message;
-            BoardView.ShowStatus(message);
-            return Task.CompletedTask;
-        });
-    }
+	private void HandleGameLog(string message)
+	{
+		GD.Print(message);
+		_visualQueue.Enqueue(() =>
+		{
+			_lastLog = message;
+			BoardView.ShowStatus(message);
+			return Task.CompletedTask;
+		});
+	}
 
-    private void HandleBankruptcy(Player player)
-    {
-        string id = player.Id;
-        _visualQueue.Enqueue(() =>
-        {
-            BoardView.RemovePlayerToken(id);
-            return Task.CompletedTask;
-        });
-    }
+	private void HandleBankruptcy(Player player)
+	{
+		string id = player.Id;
+		_visualQueue.Enqueue(() =>
+		{
+			BoardView.RemovePlayerToken(id);
+			return Task.CompletedTask;
+		});
+	}
 
-    private void HandlePhaseChanged(TurnPhase phase)
-    {
-        // During a rules action this event may fire before animations finish.
-        if (!_runningAction) RefreshTurnUI();
-    }
+	private void HandlePhaseChanged(TurnPhase phase)
+	{
+		// During a rules action this event may fire before animations finish.
+		if (!_runningAction) RefreshTurnUI();
+	}
 
-    private void RefreshTurnUI()
-    {
-        if (!_initialized || _exiting) return;
-        bool human = GameActive && !_runningAction && !IsCurrentPlayerBot;
-        TurnPhase phase = _game.CurrentPhase;
-        if (_activeRollButton != null)
-            _activeRollButton.Disabled = !human || phase != TurnPhase.WaitingForRoll;
-        if (EndTurnButton != null)
-            EndTurnButton.Disabled = !human || phase != TurnPhase.TurnComplete;
-        if (BuyPropertyModal != null)
-            BuyPropertyModal.Visible = human && phase == TurnPhase.AwaitingPropertyDecision;
-        if (JailChoiceModal != null)
-            JailChoiceModal.Visible = human && phase == TurnPhase.AwaitingJailChoice;
-        if (AuctionModal != null)
-            AuctionModal.Visible = human && phase == TurnPhase.AwaitingAuction;
+	private void RefreshTurnUI()
+	{
+		if (!_initialized || _exiting) return;
+		bool human = GameActive && !_runningAction && !IsCurrentPlayerBot;
+		TurnPhase phase = _game.CurrentPhase;
+		if (_activeRollButton != null)
+			_activeRollButton.Disabled = !human || phase != TurnPhase.WaitingForRoll;
+		if (EndTurnButton != null)
+			EndTurnButton.Disabled = !human || phase != TurnPhase.TurnComplete;
+		if (BuyPropertyModal != null)
+			BuyPropertyModal.Visible = human && phase == TurnPhase.AwaitingPropertyDecision;
+		if (JailChoiceModal != null)
+			JailChoiceModal.Visible = human && phase == TurnPhase.AwaitingJailChoice;
+		if (AuctionModal != null)
+			AuctionModal.Visible = human && phase == TurnPhase.AwaitingAuction;
 
-        bool propertyChoice = human && phase == TurnPhase.AwaitingPropertyDecision;
-        bool jailChoice = human && phase == TurnPhase.AwaitingJailChoice;
-        bool auctionChoice = human && phase == TurnPhase.AwaitingAuction;
-        if (BuyPropertyButton != null) BuyPropertyButton.Disabled = !propertyChoice ||
-            _game.PendingProperty == null || _game.CurrentPlayer.Money < _game.PendingProperty.Price;
-        if (DeclinePropertyButton != null) DeclinePropertyButton.Disabled = !propertyChoice;
-        if (PayBailButton != null) PayBailButton.Disabled = !jailChoice || _game.CurrentPlayer.Money < 50;
-        if (UseJailCardButton != null) UseJailCardButton.Disabled = !jailChoice || _game.CurrentPlayer.GetOutOfJailCards <= 0;
-        if (RollForDoublesButton != null) RollForDoublesButton.Disabled = !jailChoice;
-        if (AuctionPassButton != null) AuctionPassButton.Disabled = !auctionChoice;
-        if (AuctionConfirmButton != null) AuctionConfirmButton.Disabled = !auctionChoice;
-        if (PendingPropertyLabel != null && _game.PendingProperty != null)
-            PendingPropertyLabel.Text = $"{_game.PendingProperty.Name} — ${_game.PendingProperty.Price}";
+		bool propertyChoice = human && phase == TurnPhase.AwaitingPropertyDecision;
+		bool jailChoice = human && phase == TurnPhase.AwaitingJailChoice;
+		bool auctionChoice = human && phase == TurnPhase.AwaitingAuction;
+		if (BuyPropertyButton != null) BuyPropertyButton.Disabled = !propertyChoice ||
+			_game.PendingProperty == null || _game.CurrentPlayer.Money < _game.PendingProperty.Price;
+		if (DeclinePropertyButton != null) DeclinePropertyButton.Disabled = !propertyChoice;
+		if (PayBailButton != null) PayBailButton.Disabled = !jailChoice || _game.CurrentPlayer.Money < 50;
+		if (UseJailCardButton != null) UseJailCardButton.Disabled = !jailChoice || _game.CurrentPlayer.GetOutOfJailCards <= 0;
+		if (RollForDoublesButton != null) RollForDoublesButton.Disabled = !jailChoice;
+		if (AuctionPassButton != null) AuctionPassButton.Disabled = !auctionChoice;
+		if (AuctionConfirmButton != null) AuctionConfirmButton.Disabled = !auctionChoice;
+		if (PendingPropertyLabel != null && _game.PendingProperty != null)
+			PendingPropertyLabel.Text = $"{_game.PendingProperty.Name} — ${_game.PendingProperty.Price}";
 
-        if (_runningAction) return;
-        if (_failed)
-        {
-            BoardView.ShowStatus("Game action failed. See Godot Output, then restart the scene.");
-            return;
-        }
-        if (!GameActive)
-        {
-            BoardView.ShowStatus(_game.Players.Count == 1 ? $"{_game.Players[0].Name} wins!" : "Game over.");
-            return;
-        }
-        if (auctionChoice && AuctionWinnerSelect != null)
-        {
-            AuctionWinnerSelect.Clear();
-            for (int i = 0; i < _game.Players.Count; i++)
-                AuctionWinnerSelect.AddItem(_game.Players[i].Name, i);
-            AuctionWinnerSelect.Select(0);
-            if (AuctionBidInput != null)
-            {
-                AuctionBidInput.MinValue = 0;
-                AuctionBidInput.MaxValue = Math.Max(0, _game.Players.Max(p => p.Money));
-                AuctionBidInput.Step = 1;
-                AuctionBidInput.Value = 0;
-            }
-        }
-        string instruction = phase switch
-        {
-            TurnPhase.WaitingForRoll => IsCurrentPlayerBot ? "Thinking..." : "Press Roll or R.",
-            TurnPhase.TurnComplete => IsCurrentPlayerBot ? "Finishing turn..." : "Press End Turn or E.",
-            TurnPhase.AwaitingPropertyDecision => "Choose whether to buy the property.",
-            TurnPhase.AwaitingJailChoice => "Choose how to leave Jail.",
-            TurnPhase.AwaitingAuction => "Resolve the auction.",
-            _ => ""
-        };
-        BoardView.ShowStatus((_lastLog.Length > 0 ? _lastLog + "\n" : "") +
-            $"{_game.CurrentPlayer.Name}'s turn. {instruction}");
-        if (IsCurrentPlayerBot) ScheduleBotStep();
-    }
+		if (_runningAction) return;
+		if (_failed)
+		{
+			BoardView.ShowStatus("Game action failed. See Godot Output, then restart the scene.");
+			return;
+		}
+		if (!GameActive)
+		{
+			BoardView.ShowStatus(_game.Players.Count == 1 ? $"{_game.Players[0].Name} wins!" : "Game over.");
+			return;
+		}
+		if (auctionChoice && AuctionWinnerSelect != null)
+		{
+			AuctionWinnerSelect.Clear();
+			for (int i = 0; i < _game.Players.Count; i++)
+				AuctionWinnerSelect.AddItem(_game.Players[i].Name, i);
+			AuctionWinnerSelect.Select(0);
+			if (AuctionBidInput != null)
+			{
+				AuctionBidInput.MinValue = 0;
+				AuctionBidInput.MaxValue = Math.Max(0, _game.Players.Max(p => p.Money));
+				AuctionBidInput.Step = 1;
+				AuctionBidInput.Value = 0;
+			}
+		}
+		string instruction = phase switch
+		{
+			TurnPhase.WaitingForRoll => IsCurrentPlayerBot ? "Thinking..." : "Press Roll or R.",
+			TurnPhase.TurnComplete => IsCurrentPlayerBot ? "Finishing turn..." : "Press End Turn or E.",
+			TurnPhase.AwaitingPropertyDecision => "Choose whether to buy the property.",
+			TurnPhase.AwaitingJailChoice => "Choose how to leave Jail.",
+			TurnPhase.AwaitingAuction => "Resolve the auction.",
+			_ => ""
+		};
+		BoardView.ShowStatus((_lastLog.Length > 0 ? _lastLog + "\n" : "") +
+			$"{_game.CurrentPlayer.Name}'s turn. {instruction}");
+		if (IsCurrentPlayerBot) ScheduleBotStep();
+	}
 
-    private void ScheduleBotStep()
-    {
-        if (_isBotActionScheduled || _runningAction || !IsCurrentPlayerBot) return;
-        _isBotActionScheduled = true;
-        var timer = GetTree().CreateTimer(Math.Max(0.05, BotActionDelaySeconds));
-        timer.Timeout += ExecuteBotStep;
-    }
+	private void ScheduleBotStep()
+	{
+		if (_isBotActionScheduled || _runningAction || !IsCurrentPlayerBot) return;
+		_isBotActionScheduled = true;
+		var timer = GetTree().CreateTimer(Math.Max(0.05, BotActionDelaySeconds));
+		timer.Timeout += ExecuteBotStep;
+	}
 
-    private void ExecuteBotStep()
-    {
-        _isBotActionScheduled = false;
-        if (_exiting || !IsCurrentPlayerBot || _runningAction) return;
-        _ = RunGameAction(PerformBotDecision);
-    }
+	private void ExecuteBotStep()
+	{
+		_isBotActionScheduled = false;
+		if (_exiting || !IsCurrentPlayerBot || _runningAction) return;
+		_ = RunGameAction(PerformBotDecision);
+	}
 
-    private void PerformBotDecision()
-    {
-        Player bot = _game.CurrentPlayer;
-        switch (_game.CurrentPhase)
-        {
-            case TurnPhase.WaitingForRoll:
-                _game.RollAndMove();
-                break;
-            case TurnPhase.AwaitingJailChoice:
-                if (bot.GetOutOfJailCards > 0) _game.ProcessJailChoice(JailChoice.UseCard);
-                else if (bot.Money > 300) _game.ProcessJailChoice(JailChoice.PayBail);
-                else _game.ProcessJailChoice(JailChoice.RollForDoubles);
-                break;
-            case TurnPhase.AwaitingPropertyDecision:
-                {
-                    PropertyTile prop = _game.PendingProperty;
-                    bool completesSet = prop != null && WouldCompleteSet(bot, prop);
-                    int reserve = completesSet ? 75 : 150;
-                    _game.ResolvePropertyDecision(prop != null && bot.Money - prop.Price >= reserve);
-                    break;
-                }
-            case TurnPhase.AwaitingAuction:
-                {
-                    PropertyTile prop = _game.PendingProperty;
-                    if (prop == null) throw new InvalidOperationException("Auction has no pending property.");
-                    if (bot.Money > 200)
-                    {
-                        int bid = Math.Min((int)(prop.Price * 0.85), bot.Money - 100);
-                        if (bid >= 10) { _game.FinalizeAuction(bot, prop, bid); break; }
-                    }
-                    _game.FinalizeAuction(null, prop, 0);
-                    break;
-                }
-            case TurnPhase.TurnComplete:
-                TryBotBuildHouses(bot);
-                _game.EndTurn();
-                break;
-        }
-    }
+	private void PerformBotDecision()
+	{
+		Player bot = _game.CurrentPlayer;
+		switch (_game.CurrentPhase)
+		{
+			case TurnPhase.WaitingForRoll:
+				_game.RollAndMove();
+				break;
+			case TurnPhase.AwaitingJailChoice:
+				if (bot.GetOutOfJailCards > 0) _game.ProcessJailChoice(JailChoice.UseCard);
+				else if (bot.Money > 300) _game.ProcessJailChoice(JailChoice.PayBail);
+				else _game.ProcessJailChoice(JailChoice.RollForDoubles);
+				break;
+			case TurnPhase.AwaitingPropertyDecision:
+				{
+					PropertyTile prop = _game.PendingProperty;
+					bool completesSet = prop != null && WouldCompleteSet(bot, prop);
+					int reserve = completesSet ? 75 : 150;
+					_game.ResolvePropertyDecision(prop != null && bot.Money - prop.Price >= reserve);
+					break;
+				}
+			case TurnPhase.AwaitingAuction:
+				{
+					PropertyTile prop = _game.PendingProperty;
+					if (prop == null) throw new InvalidOperationException("Auction has no pending property.");
+					if (bot.Money > 200)
+					{
+						int bid = Math.Min((int)(prop.Price * 0.85), bot.Money - 100);
+						if (bid >= 10) { _game.FinalizeAuction(bot, prop, bid); break; }
+					}
+					_game.FinalizeAuction(null, prop, 0);
+					break;
+				}
+			case TurnPhase.TurnComplete:
+				TryBotBuildHouses(bot);
+				_game.EndTurn();
+				break;
+		}
+	}
 
-    private bool WouldCompleteSet(Player bot, PropertyTile candidate)
-    {
-        if (candidate.Type != TileType.Property) return false;
-        var group = _game.Board.GetPropertiesByColor(candidate.Color);
-        return group.All(p => p == candidate || p.Owner == bot);
-    }
+	private bool WouldCompleteSet(Player bot, PropertyTile candidate)
+	{
+		if (candidate.Type != TileType.Property) return false;
+		var group = _game.Board.GetPropertiesByColor(candidate.Color);
+		return group.All(p => p == candidate || p.Owner == bot);
+	}
 
-    private void TryBotBuildHouses(Player bot)
-    {
-        foreach (ColorGroup group in Enum.GetValues(typeof(ColorGroup)))
-        {
-            if (!_game.PlayerHasMonopoly(bot, group)) continue;
-            var props = _game.Board.GetPropertiesByColor(group);
-            foreach (var prop in props.OrderBy(p => p.Houses))
-                if (bot.Money - prop.HouseCost >= 200)
-                    _game.BuildHouse(bot, prop);
-        }
-    }
+	private void TryBotBuildHouses(Player bot)
+	{
+		foreach (ColorGroup group in Enum.GetValues(typeof(ColorGroup)))
+		{
+			if (!_game.PlayerHasMonopoly(bot, group)) continue;
+			var props = _game.Board.GetPropertiesByColor(group);
+			foreach (var prop in props.OrderBy(p => p.Houses))
+				if (bot.Money - prop.HouseCost >= 200)
+					_game.BuildHouse(bot, prop);
+		}
+	}
 
-    public override void _ExitTree()
-    {
-        _exiting = true;
-        _visualQueue.Clear();
-        if (_game != null)
-        {
-            _game.OnDiceRolled -= HandleDiceRolled;
-            _game.OnTokenTravel -= HandleTokenTravel;
-            _game.OnMoneyChanged -= HandleMoneyChanged;
-            _game.OnCardPresented -= HandleCardPresented;
-            _game.OnGameLog -= HandleGameLog;
-            _game.OnPhaseChanged -= HandlePhaseChanged;
-            _game.OnPlayerBankrupt -= HandleBankruptcy;
-        }
-        if (GodotObject.IsInstanceValid(_activeRollButton)) _activeRollButton.Pressed -= RequestRoll;
-        if (GodotObject.IsInstanceValid(EndTurnButton)) EndTurnButton.Pressed -= RequestEndTurn;
-        if (GodotObject.IsInstanceValid(BuyPropertyButton)) BuyPropertyButton.Pressed -= BuyProperty;
-        if (GodotObject.IsInstanceValid(DeclinePropertyButton)) DeclinePropertyButton.Pressed -= DeclineProperty;
-        if (GodotObject.IsInstanceValid(PayBailButton)) PayBailButton.Pressed -= PayBail;
-        if (GodotObject.IsInstanceValid(UseJailCardButton)) UseJailCardButton.Pressed -= UseJailCard;
-        if (GodotObject.IsInstanceValid(RollForDoublesButton)) RollForDoublesButton.Pressed -= RollForDoubles;
-        if (GodotObject.IsInstanceValid(AuctionPassButton)) AuctionPassButton.Pressed -= PassAuction;
-        if (GodotObject.IsInstanceValid(AuctionConfirmButton)) AuctionConfirmButton.Pressed -= ConfirmAuction;
-    }
+	public override void _ExitTree()
+	{
+		_exiting = true;
+		_visualQueue.Clear();
+		if (_game != null)
+		{
+			_game.OnDiceRolled -= HandleDiceRolled;
+			_game.OnTokenTravel -= HandleTokenTravel;
+			_game.OnMoneyChanged -= HandleMoneyChanged;
+			_game.OnCardPresented -= HandleCardPresented;
+			_game.OnGameLog -= HandleGameLog;
+			_game.OnPhaseChanged -= HandlePhaseChanged;
+			_game.OnPlayerBankrupt -= HandleBankruptcy;
+		}
+		if (GodotObject.IsInstanceValid(_activeRollButton)) _activeRollButton.Pressed -= RequestRoll;
+		if (GodotObject.IsInstanceValid(EndTurnButton)) EndTurnButton.Pressed -= RequestEndTurn;
+		if (GodotObject.IsInstanceValid(BuyPropertyButton)) BuyPropertyButton.Pressed -= BuyProperty;
+		if (GodotObject.IsInstanceValid(DeclinePropertyButton)) DeclinePropertyButton.Pressed -= DeclineProperty;
+		if (GodotObject.IsInstanceValid(PayBailButton)) PayBailButton.Pressed -= PayBail;
+		if (GodotObject.IsInstanceValid(UseJailCardButton)) UseJailCardButton.Pressed -= UseJailCard;
+		if (GodotObject.IsInstanceValid(RollForDoublesButton)) RollForDoublesButton.Pressed -= RollForDoubles;
+		if (GodotObject.IsInstanceValid(AuctionPassButton)) AuctionPassButton.Pressed -= PassAuction;
+		if (GodotObject.IsInstanceValid(AuctionConfirmButton)) AuctionConfirmButton.Pressed -= ConfirmAuction;
+	}
 }

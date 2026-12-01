@@ -53,4 +53,4 @@ offset_bottom = 64.0
 theme = SubResource("Theme_abi3o")
 theme_override_colors/font_color = Color(0.8205721, 0.82603014, 0.8409721, 1)
 theme_override_font_sizes/font_size = 50
-text = "Roll"
+text = "End Turn"

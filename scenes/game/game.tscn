@@ -21,9 +21,9 @@
 [ext_resource type="PackedScene" uid="uid://1g62jc6wxryg" path="res://scenes/objects/hotel_marker.tscn" id="18_10c2w"]
 [ext_resource type="PackedScene" uid="uid://crx0j8q82ihyf" path="res://scenes/objects/house_marker.tscn" id="19_pg2xm"]
 [ext_resource type="Script" uid="uid://cwhh2fygyd88e" path="res://scripts/BoardController.cs" id="20_pg2xm"]
-[ext_resource type="Script" uid="uid://bixnkegqt47ne" path="res://scripts/ChancePopUp.cs" id="22_1iff4"]
+[ext_resource type="Script" uid="uid://bixnkegqt47ne" path="res://scripts/ChancePopup.cs" id="22_1iff4"]
 [ext_resource type="PackedScene" uid="uid://bxpq8vr3ygivu" path="res://scenes/objects/dice_roll_screen.tscn" id="22_8b66f"]
-[ext_resource type="Script" uid="uid://b68nm7r6vgb6r" path="res://scripts/DiceRollAnimator.cs" id="24_1iff4"]
+[ext_resource type="Script" uid="uid://dhkhgt24bddg7" path="res://scripts/GameController.cs" id="24_1iff4"]
 
 [node name="Game" type="Node2D" unique_id=2078789937]
 
@@ -54,62 +54,69 @@ offset_bottom = 48.0
 
 [node name="Buttons" type="Node" parent="." unique_id=101024413]
 
-[node name="auction" parent="Buttons" unique_id=858086788 instance=ExtResource("6_5v6r0")]
+[node name="Auction" parent="Buttons" unique_id=858086788 instance=ExtResource("6_5v6r0")]
 offset_left = -400.0
 offset_top = 248.0
 offset_right = -160.0
 offset_bottom = 312.0
 
-[node name="sell" parent="Buttons" unique_id=2092593007 instance=ExtResource("9_3xj4h")]
+[node name="Sell" parent="Buttons" unique_id=2092593007 instance=ExtResource("9_3xj4h")]
 offset_left = -400.0
 offset_top = 88.0
 offset_right = -160.0
 offset_bottom = 152.0
 
-[node name="pay" parent="Buttons" unique_id=745863746 instance=ExtResource("10_5v6r0")]
+[node name="Pay" parent="Buttons" unique_id=745863746 instance=ExtResource("10_5v6r0")]
 offset_left = -400.0
 offset_top = 168.0
 offset_right = -160.0
 offset_bottom = 232.0
 
-[node name="buy" parent="Buttons" unique_id=1066680588 instance=ExtResource("11_uyinl")]
+[node name="Buy" parent="Buttons" unique_id=1066680588 instance=ExtResource("11_uyinl")]
 offset_left = -400.0
 offset_top = 8.0
 offset_right = -160.0
 offset_bottom = 72.0
 
-[node name="hotels" parent="Buttons" unique_id=1555533549 instance=ExtResource("8_2a8rs")]
+[node name="Hotels" parent="Buttons" unique_id=1555533549 instance=ExtResource("8_2a8rs")]
 offset_left = 992.0
 offset_right = 1295.0
 offset_bottom = 239.0
 disabled = true
 
-[node name="houses" parent="Buttons" unique_id=1696108350 instance=ExtResource("9_4j704")]
+[node name="Houses" parent="Buttons" unique_id=1696108350 instance=ExtResource("9_4j704")]
 offset_left = 992.0
 offset_top = 208.0
 offset_right = 1292.0
 offset_bottom = 401.0
 disabled = true
 
-[node name="community_card_btn" parent="Buttons" unique_id=906161647 instance=ExtResource("10_4j704")]
+[node name="Community_card_btn" parent="Buttons" unique_id=906161647 instance=ExtResource("10_4j704")]
 offset_left = 408.0
 offset_top = 480.0
 offset_right = 623.0
 offset_bottom = 580.0
 disabled = true
 
-[node name="chance_btn" parent="Buttons" unique_id=1275208708 instance=ExtResource("16_3xj4h")]
+[node name="Chance_btn" parent="Buttons" unique_id=1275208708 instance=ExtResource("16_3xj4h")]
 offset_left = 656.0
 offset_top = 136.0
 offset_right = 871.0
 offset_bottom = 236.0
 disabled = true
 
-[node name="roll" parent="Buttons" unique_id=1329708427 instance=ExtResource("15_3jaai")]
+[node name="RollButton" parent="Buttons" unique_id=1329708427 instance=ExtResource("15_3jaai")]
 offset_left = 1016.0
 offset_top = 544.0
 offset_right = 1256.0
 offset_bottom = 608.0
+text = "Roll Dice"
+
+[node name="EndTurnButton" parent="Buttons" unique_id=1709101362 instance=ExtResource("15_3jaai")]
+offset_left = 30.0
+offset_top = 553.0
+offset_right = 236.0
+offset_bottom = 617.0
 
 [node name="Tokens" type="Node" parent="." unique_id=668043844]
 
@@ -163,19 +170,19 @@ DiceOne = NodePath("../Dice")
 DiceTwo = NodePath("../Dice2")
 DiceFaces = Array[Texture2D]([null, null, null, null, null, null])
 
-[node name="ChancePopUp" type="AcceptDialog" parent="." unique_id=779367484]
+[node name="ChancePopup" type="AcceptDialog" parent="." unique_id=779367484]
 oversampling_override = 1.0
 position = Vector2i(0, 36)
 size = Vector2i(336, 277)
 script = ExtResource("22_1iff4")
 
-[node name="VBoxContainer" type="VBoxContainer" parent="ChancePopUp" unique_id=547655728]
+[node name="VBoxContainer" type="VBoxContainer" parent="ChancePopup" unique_id=547655728]
 offset_left = 8.0
 offset_top = 8.0
 offset_right = 328.0
 offset_bottom = 228.0
 
-[node name="CardImage" type="TextureRect" parent="ChancePopUp/VBoxContainer" unique_id=782446827]
+[node name="CardImage" type="TextureRect" parent="ChancePopup/VBoxContainer" unique_id=782446827]
 visible = false
 custom_minimum_size = Vector2(320, 220)
 layout_mode = 2
@@ -187,5 +194,13 @@ offset_left = -352.0
 offset_top = 336.0
 offset_right = -187.0
 offset_bottom = 396.0
+
+[node name="GameController" type="Node2D" parent="." unique_id=541524801 node_paths=PackedStringArray("BoardView", "RollButton", "EndTurnButton", "BuyPropertyButton", "DeclinePropertyButton")]
+script = ExtResource("24_1iff4")
+BoardView = NodePath("../BoardController")
+RollButton = NodePath("../Buttons/RollButton")
+EndTurnButton = NodePath("../Buttons/EndTurnButton")
+BuyPropertyButton = NodePath("../Buttons/Buy")
+DeclinePropertyButton = NodePath("../Buttons/Auction")
 
 [editable path="GameplayUI"]

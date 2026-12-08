@@ -158,7 +158,7 @@ position = Vector2(941, 57)
 [node name="BottomRight" type="Marker2D" parent="BoardCorners" unique_id=192789064]
 position = Vector2(942, 659)
 
-[node name="BoardController" type="Node2D" parent="." unique_id=1147804255 node_paths=PackedStringArray("GO", "TopLeft", "TopRight", "BottomRight", "Tokens", "DiceOne", "DiceTwo")]
+[node name="BoardController" type="Node2D" parent="." unique_id=1147804255 node_paths=PackedStringArray("GO", "TopLeft", "TopRight", "BottomRight", "Tokens", "DiceOne", "DiceTwo", "MoneyLabels")]
 position = Vector2(332, 253)
 script = ExtResource("20_pg2xm")
 GO = NodePath("../BoardCorners/GO")
@@ -169,6 +169,7 @@ Tokens = [NodePath("../Tokens/token_1"), NodePath("../Tokens/token_2"), NodePath
 DiceOne = NodePath("../Dice")
 DiceTwo = NodePath("../Dice2")
 DiceFaces = Array[Texture2D]([null, null, null, null, null, null])
+MoneyLabels = [NodePath("../MoneyUI/PlayerMoneyList/Player1Money"), NodePath("../MoneyUI/PlayerMoneyList/Player2Money"), NodePath("../MoneyUI/PlayerMoneyList/Player3Money"), NodePath("../MoneyUI/PlayerMoneyList/Player4Money")]
 
 [node name="ChancePopup" type="AcceptDialog" parent="." unique_id=779367484]
 oversampling_override = 1.0
@@ -195,12 +196,69 @@ offset_top = 336.0
 offset_right = -187.0
 offset_bottom = 396.0
 
-[node name="GameController" type="Node2D" parent="." unique_id=541524801 node_paths=PackedStringArray("BoardView", "RollButton", "EndTurnButton", "BuyPropertyButton", "DeclinePropertyButton")]
+[node name="GameController" type="Node2D" parent="." unique_id=541524801 node_paths=PackedStringArray("BoardView", "RollButton", "EndTurnButton", "BuyPropertyModal", "BuyPropertyButton", "DeclinePropertyButton", "PendingPropertyLabel")]
 script = ExtResource("24_1iff4")
 BoardView = NodePath("../BoardController")
 RollButton = NodePath("../Buttons/RollButton")
 EndTurnButton = NodePath("../Buttons/EndTurnButton")
-BuyPropertyButton = NodePath("../Buttons/Buy")
-DeclinePropertyButton = NodePath("../Buttons/Auction")
+BuyPropertyModal = NodePath("../GameUI/BuyPropertyModal")
+BuyPropertyButton = NodePath("../GameUI/BuyPropertyModal/VBoxContainer/HBoxContainer/BuyPropertyButton")
+DeclinePropertyButton = NodePath("../GameUI/BuyPropertyModal/VBoxContainer/HBoxContainer/DeclinePropertyButton")
+PendingPropertyLabel = NodePath("../GameUI/BuyPropertyModal/VBoxContainer/PendingPropertyLabel")
+
+[node name="MoneyUI" type="CanvasLayer" parent="." unique_id=1398281522]
+
+[node name="PlayerMoneyList" type="VBoxContainer" parent="MoneyUI" unique_id=666478478]
+custom_minimum_size = Vector2(230, 0)
+offset_left = 25.0
+offset_top = 350.0
+offset_right = 65.0
+offset_bottom = 454.0
+
+[node name="Player1Money" type="Label" parent="MoneyUI/PlayerMoneyList" unique_id=825963453]
+layout_mode = 2
+
+[node name="Player2Money" type="Label" parent="MoneyUI/PlayerMoneyList" unique_id=576667265]
+layout_mode = 2
+
+[node name="Player3Money" type="Label" parent="MoneyUI/PlayerMoneyList" unique_id=975436642]
+layout_mode = 2
+
+[node name="Player4Money" type="Label" parent="MoneyUI/PlayerMoneyList" unique_id=464656083]
+layout_mode = 2
+
+[node name="GameUI" type="CanvasLayer" parent="." unique_id=2127356988]
+
+[node name="BuyPropertyModal" type="PanelContainer" parent="GameUI" unique_id=706620760]
+visible = false
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -225.0
+offset_top = -100.0
+offset_right = 225.0
+offset_bottom = 100.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="VBoxContainer" type="VBoxContainer" parent="GameUI/BuyPropertyModal" unique_id=2124780881]
+layout_mode = 2
+
+[node name="PendingPropertyLabel" type="Label" parent="GameUI/BuyPropertyModal/VBoxContainer" unique_id=1545014937]
+layout_mode = 2
+text = "Would you like to purchase this property?"
+
+[node name="HBoxContainer" type="HBoxContainer" parent="GameUI/BuyPropertyModal/VBoxContainer" unique_id=1186156192]
+layout_mode = 2
+
+[node name="BuyPropertyButton" type="Button" parent="GameUI/BuyPropertyModal/VBoxContainer/HBoxContainer" unique_id=1029291716]
+layout_mode = 2
+text = "Buy property"
+
+[node name="DeclinePropertyButton" type="Button" parent="GameUI/BuyPropertyModal/VBoxContainer/HBoxContainer" unique_id=1888425496]
+layout_mode = 2
+text = "Decline / Auction"
 
 [editable path="GameplayUI"]

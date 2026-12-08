@@ -299,6 +299,15 @@ public partial class GameController : Node
 		if (!_initialized || _exiting) return;
 		bool human = GameActive && !_runningAction && !IsCurrentPlayerBot;
 		TurnPhase phase = _game.CurrentPhase;
+		string currentName = _game.CurrentPlayer?.Name ?? "none";
+
+		GD.Print(
+			$"TURN DEBUG | Player: {currentName} | " +
+			$"Phase: {phase} | Human: {human} | " +
+			$"Running: {_runningAction} | " +
+			$"Bot: {IsCurrentPlayerBot} | " +
+			$"Failed: {_failed}"
+		);
 		if (_activeRollButton != null)
 			_activeRollButton.Disabled = !human || phase != TurnPhase.WaitingForRoll;
 		if (EndTurnButton != null)

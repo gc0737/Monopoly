@@ -306,7 +306,7 @@ public partial class GameController : Node
 			$"Phase: {phase} | Human: {human} | " +
 			$"Running: {_runningAction} | " +
 			$"Bot: {IsCurrentPlayerBot} | " +
-			$"Failed: {_failed}
+			$"Failed: {_failed}"
 		);
 		if (_activeRollButton != null)
 			_activeRollButton.Disabled = !human || phase != TurnPhase.WaitingForRoll;

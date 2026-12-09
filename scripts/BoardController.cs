@@ -357,6 +357,7 @@ public partial class BoardController : Node2D
 			return;
 
 		Vector2 start = token.GlobalPosition;
+		Vector2 startScale = token.Scale;
 
 		Tween tween = CreateTween();
 
@@ -368,9 +369,15 @@ public partial class BoardController : Node2D
 					start.Lerp(destination, progress);
 
 				// Create a small jumping effect.
-				float jump =
-					Mathf.Sin(progress * Mathf.Pi)
-					* HopHeight;
+				float arc = Mathf.Sin(progress * Mathf.Pi);
+				float jump = arc * HopHeight;
+
+				float stretch = 1f + (arc * 0.14f);
+				float squash = 1f - (arc * 0.08f);
+				token.Scale = new Vector2(
+					startScale.X * squash,
+					startScale.Y * stretch
+				);
 
 				token.GlobalPosition =
 					position + Vector2.Up * jump;
@@ -387,6 +394,7 @@ public partial class BoardController : Node2D
 
 		// Ensure the token finishes exactly on the tile.
 		token.GlobalPosition = destination;
+		token.Scale = startScale;
 	}
 
 	private Vector2 GetSpacePosition(int space)
@@ -438,5 +446,34 @@ public partial class BoardController : Node2D
 			GO.GlobalPosition,
 			(space - 30) / 10f
 		);
+	}
+
+	public void RefreshBuildings(Board board)
+	{
+		if (board == null) return;
+
+		for (int i = 0; i < TotalSpaces; i++)
+		{
+			Tile tile = board.GetSquareAt(i);
+			PropertyTile prop = tile as PropertyTile;
+
+			if (!_useExactMarkers || i >= BoardSpaceMarkers.Count || BoardSpaceMarkers[i] == null)
+				continue;
+
+			Node2D marker = BoardSpaceMarkers[i];
+			int houses = prop?.Houses ?? 0;
+			bool hasHotel = houses >= 5;
+
+			for (int h = 1; h <= 4; h++)
+			{
+				CanvasItem houseNode = marker.GetNodeOrNull<CanvasItem>($"House{h}");
+				if (houseNode != null)
+					houseNode.Visible = !hasHotel && houses >= h;
+			}
+
+			CanvasItem hotelNode = marker.GetNodeOrNull<CanvasItem>("Hotel");
+			if (hotelNode != null)
+				hotelNode.Visible = hasHotel;
+		}
 	}
 }

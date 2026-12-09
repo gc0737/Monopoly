@@ -17,7 +17,9 @@ public enum CardEffectType
     NearestUtility, //advances to next utility, rolls dice and pays 10x roll if owned by another player
     GoToJail, // sends player directly to jail without collecting GO money
     GetOutOfJailFree, //adds 1 jail-free card to Player.GetOutOfJailCards until spent or lost to bankruptcy
-    PropertyRepairs //charges 'value' per house and 'secondaryValue' per hotels across owned properties
+    PropertyRepairs, //charges 'value' per house and 'secondaryValue' per hotels across owned properties
+    PayEachPlayer, //pays 'value' dollars to every other active player
+    CollectFromEachPlayer // collects 'value' dollars from every other active player
 }
 
 //data model representing a single chance or community chest card

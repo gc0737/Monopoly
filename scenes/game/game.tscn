@@ -21,9 +21,9 @@
 [ext_resource type="PackedScene" uid="uid://1g62jc6wxryg" path="res://scenes/objects/hotel_marker.tscn" id="18_10c2w"]
 [ext_resource type="PackedScene" uid="uid://crx0j8q82ihyf" path="res://scenes/objects/house_marker.tscn" id="19_pg2xm"]
 [ext_resource type="Script" uid="uid://cwhh2fygyd88e" path="res://scripts/BoardController.cs" id="20_pg2xm"]
-[ext_resource type="Script" uid="uid://bixnkegqt47ne" path="res://scripts/ChancePopup.cs" id="22_1iff4"]
+[ext_resource type="Script" uid="uid://bixnkegqt47ne" path="res://scripts/ChancePopUp.cs" id="22_1iff4"]
 [ext_resource type="PackedScene" uid="uid://bxpq8vr3ygivu" path="res://scenes/objects/dice_roll_screen.tscn" id="22_8b66f"]
-[ext_resource type="Script" uid="uid://dhkhgt24bddg7" path="res://scripts/GameController.cs" id="24_1iff4"]
+[ext_resource type="Script" uid="uid://dhkhgt24bddg7" path="res://scripts/gameController.cs" id="24_1iff4"]
 
 [node name="Game" type="Node2D" unique_id=2078789937]
 
@@ -36,6 +36,974 @@ position = Vector2(1176, 360.50003)
 scale = Vector2(3.54, 3.5850003)
 
 [node name="Board" parent="." unique_id=68322557 instance=ExtResource("1_sul5r")]
+
+[node name="SpaceMarkers" type="Node2D" parent="Board" unique_id=1022992646]
+
+[node name="Marker0" type="Marker2D" parent="Board/SpaceMarkers" unique_id=855383234]
+position = Vector2(332, 650)
+
+[node name="Marker1" type="Marker2D" parent="Board/SpaceMarkers" unique_id=1819390281]
+position = Vector2(335, 575)
+
+[node name="House1" type="ColorRect" parent="Board/SpaceMarkers/Marker1" unique_id=785176034]
+custom_minimum_size = Vector2(10, 10)
+offset_left = -2.0
+offset_top = -19.0
+offset_right = 25.0
+offset_bottom = 5.0
+color = Color(0.24705882, 0.5686275, 0.3529412, 1)
+
+[node name="House2" type="ColorRect" parent="Board/SpaceMarkers/Marker1" unique_id=1997958591]
+custom_minimum_size = Vector2(10, 10)
+offset_left = 6.0
+offset_top = 6.0
+offset_right = 33.0
+offset_bottom = 30.0
+color = Color(0.24705882, 0.5686275, 0.3529412, 1)
+
+[node name="House3" type="ColorRect" parent="Board/SpaceMarkers/Marker1" unique_id=1730214501]
+custom_minimum_size = Vector2(10, 10)
+offset_left = 36.0
+offset_top = 3.0
+offset_right = 63.0
+offset_bottom = 27.0
+color = Color(0.24705882, 0.5686275, 0.3529412, 1)
+
+[node name="House4" type="ColorRect" parent="Board/SpaceMarkers/Marker1" unique_id=1376884204]
+offset_left = 28.0
+offset_top = -21.0
+offset_right = 55.0
+offset_bottom = 3.0
+color = Color(0.24705882, 0.5686275, 0.3529412, 1)
+
+[node name="Hotel" type="ColorRect" parent="Board/SpaceMarkers/Marker1" unique_id=455331806]
+custom_minimum_size = Vector2(15, 15)
+offset_left = -43.0
+offset_top = -15.0
+offset_right = -3.0
+offset_bottom = 25.0
+color = Color(0.99607843, 0, 0, 1)
+
+[node name="Marker2" type="Marker2D" parent="Board/SpaceMarkers" unique_id=1562805124]
+position = Vector2(335, 525)
+
+[node name="Marker3" type="Marker2D" parent="Board/SpaceMarkers" unique_id=1886616051]
+position = Vector2(335, 470)
+
+[node name="House1" type="ColorRect" parent="Board/SpaceMarkers/Marker3" unique_id=475087780]
+custom_minimum_size = Vector2(10, 10)
+offset_left = -2.0
+offset_top = -19.0
+offset_right = 25.0
+offset_bottom = 5.0
+color = Color(0.24705882, 0.5686275, 0.3529412, 1)
+
+[node name="House2" type="ColorRect" parent="Board/SpaceMarkers/Marker3" unique_id=1757645419]
+custom_minimum_size = Vector2(10, 10)
+offset_left = 6.0
+offset_top = 6.0
+offset_right = 33.0
+offset_bottom = 30.0
+color = Color(0.24705882, 0.5686275, 0.3529412, 1)
+
+[node name="House3" type="ColorRect" parent="Board/SpaceMarkers/Marker3" unique_id=1584407261]
+custom_minimum_size = Vector2(10, 10)
+offset_left = 36.0
+offset_top = 3.0
+offset_right = 63.0
+offset_bottom = 27.0
+color = Color(0.24705882, 0.5686275, 0.3529412, 1)
+
+[node name="House4" type="ColorRect" parent="Board/SpaceMarkers/Marker3" unique_id=948300612]
+offset_left = 28.0
+offset_top = -21.0
+offset_right = 55.0
+offset_bottom = 3.0
+color = Color(0.24705882, 0.5686275, 0.3529412, 1)
+
+[node name="Hotel" type="ColorRect" parent="Board/SpaceMarkers/Marker3" unique_id=2093938726]
+custom_minimum_size = Vector2(15, 15)
+offset_left = -43.0
+offset_top = -15.0
+offset_right = -3.0
+offset_bottom = 25.0
+color = Color(0.99607843, 0, 0, 1)
+
+[node name="Marker4" type="Marker2D" parent="Board/SpaceMarkers" unique_id=907717118]
+position = Vector2(335, 415)
+
+[node name="Marker5" type="Marker2D" parent="Board/SpaceMarkers" unique_id=788220299]
+position = Vector2(335, 360)
+
+[node name="Marker6" type="Marker2D" parent="Board/SpaceMarkers" unique_id=1635457981]
+position = Vector2(335, 310)
+
+[node name="House1" type="ColorRect" parent="Board/SpaceMarkers/Marker6" unique_id=175845482]
+custom_minimum_size = Vector2(10, 10)
+offset_left = -2.0
+offset_top = -19.0
+offset_right = 25.0
+offset_bottom = 5.0
+color = Color(0.24705882, 0.5686275, 0.3529412, 1)
+
+[node name="House2" type="ColorRect" parent="Board/SpaceMarkers/Marker6" unique_id=2058186169]
+custom_minimum_size = Vector2(10, 10)
+offset_left = 6.0
+offset_top = 6.0
+offset_right = 33.0
+offset_bottom = 30.0
+color = Color(0.24705882, 0.5686275, 0.3529412, 1)
+
+[node name="House3" type="ColorRect" parent="Board/SpaceMarkers/Marker6" unique_id=450611799]
+custom_minimum_size = Vector2(10, 10)
+offset_left = 36.0
+offset_top = 3.0
+offset_right = 63.0
+offset_bottom = 27.0
+color = Color(0.24705882, 0.5686275, 0.3529412, 1)
+
+[node name="House4" type="ColorRect" parent="Board/SpaceMarkers/Marker6" unique_id=421545243]
+offset_left = 28.0
+offset_top = -21.0
+offset_right = 55.0
+offset_bottom = 3.0
+color = Color(0.24705882, 0.5686275, 0.3529412, 1)
+
+[node name="Hotel" type="ColorRect" parent="Board/SpaceMarkers/Marker6" unique_id=535237603]
+custom_minimum_size = Vector2(15, 15)
+offset_left = -43.0
+offset_top = -15.0
+offset_right = -3.0
+offset_bottom = 25.0
+color = Color(0.99607843, 0, 0, 1)
+
+[node name="Marker7" type="Marker2D" parent="Board/SpaceMarkers" unique_id=1644394896]
+position = Vector2(335, 250)
+
+[node name="Marker8" type="Marker2D" parent="Board/SpaceMarkers" unique_id=1905585487]
+position = Vector2(335, 200)
+
+[node name="House1" type="ColorRect" parent="Board/SpaceMarkers/Marker8" unique_id=1983900915]
+custom_minimum_size = Vector2(10, 10)
+offset_left = -2.0
+offset_top = -19.0
+offset_right = 25.0
+offset_bottom = 5.0
+color = Color(0.24705882, 0.5686275, 0.3529412, 1)
+
+[node name="House2" type="ColorRect" parent="Board/SpaceMarkers/Marker8" unique_id=1093976250]
+custom_minimum_size = Vector2(10, 10)
+offset_left = 6.0
+offset_top = 6.0
+offset_right = 33.0
+offset_bottom = 30.0
+color = Color(0.24705882, 0.5686275, 0.3529412, 1)
+
+[node name="House3" type="ColorRect" parent="Board/SpaceMarkers/Marker8" unique_id=467604418]
+custom_minimum_size = Vector2(10, 10)
+offset_left = 36.0
+offset_top = 3.0
+offset_right = 63.0
+offset_bottom = 27.0
+color = Color(0.24705882, 0.5686275, 0.3529412, 1)
+
+[node name="House4" type="ColorRect" parent="Board/SpaceMarkers/Marker8" unique_id=1975328247]
+offset_left = 28.0
+offset_top = -21.0
+offset_right = 55.0
+offset_bottom = 3.0
+color = Color(0.24705882, 0.5686275, 0.3529412, 1)
+
+[node name="Hotel" type="ColorRect" parent="Board/SpaceMarkers/Marker8" unique_id=807407338]
+custom_minimum_size = Vector2(15, 15)
+offset_left = -43.0
+offset_top = -15.0
+offset_right = -3.0
+offset_bottom = 25.0
+color = Color(0.99607843, 0, 0, 1)
+
+[node name="Marker9" type="Marker2D" parent="Board/SpaceMarkers" unique_id=546662541]
+position = Vector2(335, 140)
+
+[node name="House1" type="ColorRect" parent="Board/SpaceMarkers/Marker9" unique_id=1645927685]
+custom_minimum_size = Vector2(10, 10)
+offset_left = -2.0
+offset_top = -19.0
+offset_right = 25.0
+offset_bottom = 5.0
+color = Color(0.24705882, 0.5686275, 0.3529412, 1)
+
+[node name="House2" type="ColorRect" parent="Board/SpaceMarkers/Marker9" unique_id=842607524]
+custom_minimum_size = Vector2(10, 10)
+offset_left = 6.0
+offset_top = 6.0
+offset_right = 33.0
+offset_bottom = 30.0
+color = Color(0.24705882, 0.5686275, 0.3529412, 1)
+
+[node name="House3" type="ColorRect" parent="Board/SpaceMarkers/Marker9" unique_id=16982587]
+custom_minimum_size = Vector2(10, 10)
+offset_left = 36.0
+offset_top = 3.0
+offset_right = 63.0
+offset_bottom = 27.0
+color = Color(0.24705882, 0.5686275, 0.3529412, 1)
+
+[node name="House4" type="ColorRect" parent="Board/SpaceMarkers/Marker9" unique_id=71383878]
+offset_left = 28.0
+offset_top = -21.0
+offset_right = 55.0
+offset_bottom = 3.0
+color = Color(0.24705882, 0.5686275, 0.3529412, 1)
+
+[node name="Hotel" type="ColorRect" parent="Board/SpaceMarkers/Marker9" unique_id=1331564569]
+custom_minimum_size = Vector2(15, 15)
+offset_left = -43.0
+offset_top = -15.0
+offset_right = -3.0
+offset_bottom = 25.0
+color = Color(0.99607843, 0, 0, 1)
+
+[node name="Marker10" type="Marker2D" parent="Board/SpaceMarkers" unique_id=1678465488]
+position = Vector2(335, 25)
+
+[node name="Marker11" type="Marker2D" parent="Board/SpaceMarkers" unique_id=1400055413]
+position = Vector2(425, 55)
+
+[node name="House1" type="ColorRect" parent="Board/SpaceMarkers/Marker11" unique_id=1827362228]
+custom_minimum_size = Vector2(10, 10)
+offset_left = -32.0
+offset_top = 34.0
+offset_right = -5.0
+offset_bottom = 58.0
+color = Color(0.24705882, 0.5686275, 0.3529412, 1)
+
+[node name="House2" type="ColorRect" parent="Board/SpaceMarkers/Marker11" unique_id=713710378]
+custom_minimum_size = Vector2(10, 10)
+offset_left = -4.0
+offset_top = 29.0
+offset_right = 23.0
+offset_bottom = 53.0
+color = Color(0.24705882, 0.5686275, 0.3529412, 1)
+
+[node name="House3" type="ColorRect" parent="Board/SpaceMarkers/Marker11" unique_id=768054153]
+custom_minimum_size = Vector2(10, 10)
+offset_left = -3.0
+offset_top = 3.0
+offset_right = 24.0
+offset_bottom = 27.0
+color = Color(0.24705882, 0.5686275, 0.3529412, 1)
+
+[node name="House4" type="ColorRect" parent="Board/SpaceMarkers/Marker11" unique_id=667002653]
+offset_left = -31.0
+offset_top = 6.0
+offset_right = -4.0
+offset_bottom = 30.0
+color = Color(0.24705882, 0.5686275, 0.3529412, 1)
+
+[node name="Hotel" type="ColorRect" parent="Board/SpaceMarkers/Marker11" unique_id=388210086]
+custom_minimum_size = Vector2(15, 15)
+offset_left = -24.0
+offset_top = -35.0
+offset_right = 16.0
+offset_bottom = 5.0
+color = Color(0.99607843, 0, 0, 1)
+
+[node name="Marker12" type="Marker2D" parent="Board/SpaceMarkers" unique_id=283170078]
+position = Vector2(480, 55)
+
+[node name="Marker13" type="Marker2D" parent="Board/SpaceMarkers" unique_id=1245625030]
+position = Vector2(535, 55)
+
+[node name="House1" type="ColorRect" parent="Board/SpaceMarkers/Marker13" unique_id=962890096]
+custom_minimum_size = Vector2(10, 10)
+offset_left = -32.0
+offset_top = 34.0
+offset_right = -5.0
+offset_bottom = 58.0
+color = Color(0.24705882, 0.5686275, 0.3529412, 1)
+
+[node name="House2" type="ColorRect" parent="Board/SpaceMarkers/Marker13" unique_id=889788047]
+custom_minimum_size = Vector2(10, 10)
+offset_left = -4.0
+offset_top = 29.0
+offset_right = 23.0
+offset_bottom = 53.0
+color = Color(0.24705882, 0.5686275, 0.3529412, 1)
+
+[node name="House3" type="ColorRect" parent="Board/SpaceMarkers/Marker13" unique_id=1057547912]
+custom_minimum_size = Vector2(10, 10)
+offset_left = -3.0
+offset_top = 3.0
+offset_right = 24.0
+offset_bottom = 27.0
+color = Color(0.24705882, 0.5686275, 0.3529412, 1)
+
+[node name="House4" type="ColorRect" parent="Board/SpaceMarkers/Marker13" unique_id=267721182]
+offset_left = -31.0
+offset_top = 6.0
+offset_right = -4.0
+offset_bottom = 30.0
+color = Color(0.24705882, 0.5686275, 0.3529412, 1)
+
+[node name="Hotel" type="ColorRect" parent="Board/SpaceMarkers/Marker13" unique_id=1862870435]
+custom_minimum_size = Vector2(15, 15)
+offset_left = -24.0
+offset_top = -35.0
+offset_right = 16.0
+offset_bottom = 5.0
+color = Color(0.99607843, 0, 0, 1)
+
+[node name="Marker14" type="Marker2D" parent="Board/SpaceMarkers" unique_id=838485433]
+position = Vector2(585, 55)
+
+[node name="House1" type="ColorRect" parent="Board/SpaceMarkers/Marker14" unique_id=824454185]
+custom_minimum_size = Vector2(10, 10)
+offset_left = -32.0
+offset_top = 34.0
+offset_right = -5.0
+offset_bottom = 58.0
+color = Color(0.24705882, 0.5686275, 0.3529412, 1)
+
+[node name="House2" type="ColorRect" parent="Board/SpaceMarkers/Marker14" unique_id=1683705108]
+custom_minimum_size = Vector2(10, 10)
+offset_left = -4.0
+offset_top = 29.0
+offset_right = 23.0
+offset_bottom = 53.0
+color = Color(0.24705882, 0.5686275, 0.3529412, 1)
+
+[node name="House3" type="ColorRect" parent="Board/SpaceMarkers/Marker14" unique_id=374667483]
+custom_minimum_size = Vector2(10, 10)
+offset_left = -3.0
+offset_top = 3.0
+offset_right = 24.0
+offset_bottom = 27.0
+color = Color(0.24705882, 0.5686275, 0.3529412, 1)
+
+[node name="House4" type="ColorRect" parent="Board/SpaceMarkers/Marker14" unique_id=477011500]
+offset_left = -31.0
+offset_top = 6.0
+offset_right = -4.0
+offset_bottom = 30.0
+color = Color(0.24705882, 0.5686275, 0.3529412, 1)
+
+[node name="Hotel" type="ColorRect" parent="Board/SpaceMarkers/Marker14" unique_id=1141231664]
+custom_minimum_size = Vector2(15, 15)
+offset_left = -24.0
+offset_top = -35.0
+offset_right = 16.0
+offset_bottom = 5.0
+color = Color(0.99607843, 0, 0, 1)
+
+[node name="Marker15" type="Marker2D" parent="Board/SpaceMarkers" unique_id=277601070]
+position = Vector2(640, 55)
+
+[node name="Marker16" type="Marker2D" parent="Board/SpaceMarkers" unique_id=987760869]
+position = Vector2(695, 55)
+
+[node name="House1" type="ColorRect" parent="Board/SpaceMarkers/Marker16" unique_id=1654524303]
+custom_minimum_size = Vector2(10, 10)
+offset_left = -32.0
+offset_top = 34.0
+offset_right = -5.0
+offset_bottom = 58.0
+color = Color(0.24705882, 0.5686275, 0.3529412, 1)
+
+[node name="House2" type="ColorRect" parent="Board/SpaceMarkers/Marker16" unique_id=342948623]
+custom_minimum_size = Vector2(10, 10)
+offset_left = -4.0
+offset_top = 29.0
+offset_right = 23.0
+offset_bottom = 53.0
+color = Color(0.24705882, 0.5686275, 0.3529412, 1)
+
+[node name="House3" type="ColorRect" parent="Board/SpaceMarkers/Marker16" unique_id=824083409]
+custom_minimum_size = Vector2(10, 10)
+offset_left = -3.0
+offset_top = 3.0
+offset_right = 24.0
+offset_bottom = 27.0
+color = Color(0.24705882, 0.5686275, 0.3529412, 1)
+
+[node name="House4" type="ColorRect" parent="Board/SpaceMarkers/Marker16" unique_id=1914043859]
+offset_left = -31.0
+offset_top = 6.0
+offset_right = -4.0
+offset_bottom = 30.0
+color = Color(0.24705882, 0.5686275, 0.3529412, 1)
+
+[node name="Hotel" type="ColorRect" parent="Board/SpaceMarkers/Marker16" unique_id=2026684810]
+custom_minimum_size = Vector2(15, 15)
+offset_left = -24.0
+offset_top = -35.0
+offset_right = 16.0
+offset_bottom = 5.0
+color = Color(0.99607843, 0, 0, 1)
+
+[node name="Marker17" type="Marker2D" parent="Board/SpaceMarkers" unique_id=1974602942]
+position = Vector2(750, 55)
+
+[node name="Marker18" type="Marker2D" parent="Board/SpaceMarkers" unique_id=1553876465]
+position = Vector2(800, 55)
+
+[node name="House1" type="ColorRect" parent="Board/SpaceMarkers/Marker18" unique_id=1092162669]
+custom_minimum_size = Vector2(10, 10)
+offset_left = -32.0
+offset_top = 34.0
+offset_right = -5.0
+offset_bottom = 58.0
+color = Color(0.24705882, 0.5686275, 0.3529412, 1)
+
+[node name="House2" type="ColorRect" parent="Board/SpaceMarkers/Marker18" unique_id=1953818715]
+custom_minimum_size = Vector2(10, 10)
+offset_left = -4.0
+offset_top = 29.0
+offset_right = 23.0
+offset_bottom = 53.0
+color = Color(0.24705882, 0.5686275, 0.3529412, 1)
+
+[node name="House3" type="ColorRect" parent="Board/SpaceMarkers/Marker18" unique_id=1113374690]
+custom_minimum_size = Vector2(10, 10)
+offset_left = -3.0
+offset_top = 3.0
+offset_right = 24.0
+offset_bottom = 27.0
+color = Color(0.24705882, 0.5686275, 0.3529412, 1)
+
+[node name="House4" type="ColorRect" parent="Board/SpaceMarkers/Marker18" unique_id=422517179]
+offset_left = -31.0
+offset_top = 6.0
+offset_right = -4.0
+offset_bottom = 30.0
+color = Color(0.24705882, 0.5686275, 0.3529412, 1)
+
+[node name="Hotel" type="ColorRect" parent="Board/SpaceMarkers/Marker18" unique_id=1435926699]
+custom_minimum_size = Vector2(15, 15)
+offset_left = -24.0
+offset_top = -35.0
+offset_right = 16.0
+offset_bottom = 5.0
+color = Color(0.99607843, 0, 0, 1)
+
+[node name="Marker19" type="Marker2D" parent="Board/SpaceMarkers" unique_id=1359127629]
+position = Vector2(860, 55)
+
+[node name="House1" type="ColorRect" parent="Board/SpaceMarkers/Marker19" unique_id=1175659745]
+custom_minimum_size = Vector2(10, 10)
+offset_left = -32.0
+offset_top = 34.0
+offset_right = -5.0
+offset_bottom = 58.0
+color = Color(0.24705882, 0.5686275, 0.3529412, 1)
+
+[node name="House2" type="ColorRect" parent="Board/SpaceMarkers/Marker19" unique_id=361250018]
+custom_minimum_size = Vector2(10, 10)
+offset_left = -4.0
+offset_top = 29.0
+offset_right = 23.0
+offset_bottom = 53.0
+color = Color(0.24705882, 0.5686275, 0.3529412, 1)
+
+[node name="House3" type="ColorRect" parent="Board/SpaceMarkers/Marker19" unique_id=1165021484]
+custom_minimum_size = Vector2(10, 10)
+offset_left = -3.0
+offset_top = 3.0
+offset_right = 24.0
+offset_bottom = 27.0
+color = Color(0.24705882, 0.5686275, 0.3529412, 1)
+
+[node name="House4" type="ColorRect" parent="Board/SpaceMarkers/Marker19" unique_id=552280049]
+offset_left = -31.0
+offset_top = 6.0
+offset_right = -4.0
+offset_bottom = 30.0
+color = Color(0.24705882, 0.5686275, 0.3529412, 1)
+
+[node name="Hotel" type="ColorRect" parent="Board/SpaceMarkers/Marker19" unique_id=747594164]
+custom_minimum_size = Vector2(15, 15)
+offset_left = -24.0
+offset_top = -35.0
+offset_right = 16.0
+offset_bottom = 5.0
+color = Color(0.99607843, 0, 0, 1)
+
+[node name="Marker20" type="Marker2D" parent="Board/SpaceMarkers" unique_id=1752233829]
+position = Vector2(940, 55)
+
+[node name="Marker21" type="Marker2D" parent="Board/SpaceMarkers" unique_id=144753944]
+position = Vector2(940, 140)
+
+[node name="House1" type="ColorRect" parent="Board/SpaceMarkers/Marker21" unique_id=529789258]
+custom_minimum_size = Vector2(10, 10)
+offset_left = -55.0
+offset_top = -20.0
+offset_right = -28.0
+offset_bottom = 4.0
+color = Color(0.24705882, 0.5686275, 0.3529412, 1)
+
+[node name="House2" type="ColorRect" parent="Board/SpaceMarkers/Marker21" unique_id=1532869584]
+custom_minimum_size = Vector2(10, 10)
+offset_left = -27.0
+offset_top = -23.0
+offset_bottom = 1.0
+color = Color(0.24705882, 0.5686275, 0.3529412, 1)
+
+[node name="House3" type="ColorRect" parent="Board/SpaceMarkers/Marker21" unique_id=262162348]
+custom_minimum_size = Vector2(10, 10)
+offset_left = -27.0
+offset_top = 3.0
+offset_bottom = 27.0
+color = Color(0.24705882, 0.5686275, 0.3529412, 1)
+
+[node name="House4" type="ColorRect" parent="Board/SpaceMarkers/Marker21" unique_id=144671797]
+offset_left = -59.0
+offset_top = 5.0
+offset_right = -32.0
+offset_bottom = 29.0
+color = Color(0.24705882, 0.5686275, 0.3529412, 1)
+
+[node name="Hotel" type="ColorRect" parent="Board/SpaceMarkers/Marker21" unique_id=668754012]
+custom_minimum_size = Vector2(15, 15)
+offset_left = 6.0
+offset_top = -16.0
+offset_right = 46.0
+offset_bottom = 24.0
+color = Color(0.99607843, 0, 0, 1)
+
+[node name="Marker22" type="Marker2D" parent="Board/SpaceMarkers" unique_id=888542898]
+position = Vector2(940, 200)
+
+[node name="Marker23" type="Marker2D" parent="Board/SpaceMarkers" unique_id=647598168]
+position = Vector2(940, 255)
+
+[node name="House1" type="ColorRect" parent="Board/SpaceMarkers/Marker23" unique_id=1090338809]
+custom_minimum_size = Vector2(10, 10)
+offset_left = -55.0
+offset_top = -20.0
+offset_right = -28.0
+offset_bottom = 4.0
+color = Color(0.24705882, 0.5686275, 0.3529412, 1)
+
+[node name="House2" type="ColorRect" parent="Board/SpaceMarkers/Marker23" unique_id=1152457563]
+custom_minimum_size = Vector2(10, 10)
+offset_left = -27.0
+offset_top = -23.0
+offset_bottom = 1.0
+color = Color(0.24705882, 0.5686275, 0.3529412, 1)
+
+[node name="House3" type="ColorRect" parent="Board/SpaceMarkers/Marker23" unique_id=723317109]
+custom_minimum_size = Vector2(10, 10)
+offset_left = -27.0
+offset_top = 3.0
+offset_bottom = 27.0
+color = Color(0.24705882, 0.5686275, 0.3529412, 1)
+
+[node name="House4" type="ColorRect" parent="Board/SpaceMarkers/Marker23" unique_id=1543005741]
+offset_left = -59.0
+offset_top = 5.0
+offset_right = -32.0
+offset_bottom = 29.0
+color = Color(0.24705882, 0.5686275, 0.3529412, 1)
+
+[node name="Hotel" type="ColorRect" parent="Board/SpaceMarkers/Marker23" unique_id=816256601]
+custom_minimum_size = Vector2(15, 15)
+offset_left = 6.0
+offset_top = -16.0
+offset_right = 46.0
+offset_bottom = 24.0
+color = Color(0.99607843, 0, 0, 1)
+
+[node name="Marker24" type="Marker2D" parent="Board/SpaceMarkers" unique_id=1781314935]
+position = Vector2(940, 305)
+
+[node name="House1" type="ColorRect" parent="Board/SpaceMarkers/Marker24" unique_id=350609594]
+custom_minimum_size = Vector2(10, 10)
+offset_left = -55.0
+offset_top = -20.0
+offset_right = -28.0
+offset_bottom = 4.0
+color = Color(0.24705882, 0.5686275, 0.3529412, 1)
+
+[node name="House2" type="ColorRect" parent="Board/SpaceMarkers/Marker24" unique_id=686978724]
+custom_minimum_size = Vector2(10, 10)
+offset_left = -27.0
+offset_top = -23.0
+offset_bottom = 1.0
+color = Color(0.24705882, 0.5686275, 0.3529412, 1)
+
+[node name="House3" type="ColorRect" parent="Board/SpaceMarkers/Marker24" unique_id=75500990]
+custom_minimum_size = Vector2(10, 10)
+offset_left = -27.0
+offset_top = 3.0
+offset_bottom = 27.0
+color = Color(0.24705882, 0.5686275, 0.3529412, 1)
+
+[node name="House4" type="ColorRect" parent="Board/SpaceMarkers/Marker24" unique_id=28150775]
+offset_left = -59.0
+offset_top = 5.0
+offset_right = -32.0
+offset_bottom = 29.0
+color = Color(0.24705882, 0.5686275, 0.3529412, 1)
+
+[node name="Hotel" type="ColorRect" parent="Board/SpaceMarkers/Marker24" unique_id=516054069]
+custom_minimum_size = Vector2(15, 15)
+offset_left = 6.0
+offset_top = -16.0
+offset_right = 46.0
+offset_bottom = 24.0
+color = Color(0.99607843, 0, 0, 1)
+
+[node name="Marker25" type="Marker2D" parent="Board/SpaceMarkers" unique_id=1695428098]
+position = Vector2(940, 360)
+
+[node name="Marker26" type="Marker2D" parent="Board/SpaceMarkers" unique_id=1509697522]
+position = Vector2(940, 415)
+
+[node name="House1" type="ColorRect" parent="Board/SpaceMarkers/Marker26" unique_id=510402793]
+custom_minimum_size = Vector2(10, 10)
+offset_left = -55.0
+offset_top = -20.0
+offset_right = -28.0
+offset_bottom = 4.0
+color = Color(0.24705882, 0.5686275, 0.3529412, 1)
+
+[node name="House2" type="ColorRect" parent="Board/SpaceMarkers/Marker26" unique_id=394124309]
+custom_minimum_size = Vector2(10, 10)
+offset_left = -27.0
+offset_top = -23.0
+offset_bottom = 1.0
+color = Color(0.24705882, 0.5686275, 0.3529412, 1)
+
+[node name="House3" type="ColorRect" parent="Board/SpaceMarkers/Marker26" unique_id=1123945227]
+custom_minimum_size = Vector2(10, 10)
+offset_left = -27.0
+offset_top = 3.0
+offset_bottom = 27.0
+color = Color(0.24705882, 0.5686275, 0.3529412, 1)
+
+[node name="House4" type="ColorRect" parent="Board/SpaceMarkers/Marker26" unique_id=933224501]
+offset_left = -59.0
+offset_top = 5.0
+offset_right = -32.0
+offset_bottom = 29.0
+color = Color(0.24705882, 0.5686275, 0.3529412, 1)
+
+[node name="Hotel" type="ColorRect" parent="Board/SpaceMarkers/Marker26" unique_id=601222997]
+custom_minimum_size = Vector2(15, 15)
+offset_left = 6.0
+offset_top = -16.0
+offset_right = 46.0
+offset_bottom = 24.0
+color = Color(0.99607843, 0, 0, 1)
+
+[node name="Marker27" type="Marker2D" parent="Board/SpaceMarkers" unique_id=1194140844]
+position = Vector2(940, 470)
+
+[node name="House1" type="ColorRect" parent="Board/SpaceMarkers/Marker27" unique_id=278002391]
+custom_minimum_size = Vector2(10, 10)
+offset_left = -55.0
+offset_top = -20.0
+offset_right = -28.0
+offset_bottom = 4.0
+color = Color(0.24705882, 0.5686275, 0.3529412, 1)
+
+[node name="House2" type="ColorRect" parent="Board/SpaceMarkers/Marker27" unique_id=268754707]
+custom_minimum_size = Vector2(10, 10)
+offset_left = -27.0
+offset_top = -23.0
+offset_bottom = 1.0
+color = Color(0.24705882, 0.5686275, 0.3529412, 1)
+
+[node name="House3" type="ColorRect" parent="Board/SpaceMarkers/Marker27" unique_id=283213950]
+custom_minimum_size = Vector2(10, 10)
+offset_left = -27.0
+offset_top = 3.0
+offset_bottom = 27.0
+color = Color(0.24705882, 0.5686275, 0.3529412, 1)
+
+[node name="House4" type="ColorRect" parent="Board/SpaceMarkers/Marker27" unique_id=1530597423]
+offset_left = -59.0
+offset_top = 5.0
+offset_right = -32.0
+offset_bottom = 29.0
+color = Color(0.24705882, 0.5686275, 0.3529412, 1)
+
+[node name="Hotel" type="ColorRect" parent="Board/SpaceMarkers/Marker27" unique_id=783045037]
+custom_minimum_size = Vector2(15, 15)
+offset_left = 6.0
+offset_top = -16.0
+offset_right = 46.0
+offset_bottom = 24.0
+color = Color(0.99607843, 0, 0, 1)
+
+[node name="Marker28" type="Marker2D" parent="Board/SpaceMarkers" unique_id=420397673]
+position = Vector2(940, 520)
+
+[node name="Marker29" type="Marker2D" parent="Board/SpaceMarkers" unique_id=1676792215]
+position = Vector2(940, 580)
+
+[node name="House1" type="ColorRect" parent="Board/SpaceMarkers/Marker29" unique_id=1254766799]
+custom_minimum_size = Vector2(10, 10)
+offset_left = -55.0
+offset_top = -20.0
+offset_right = -28.0
+offset_bottom = 4.0
+color = Color(0.24705882, 0.5686275, 0.3529412, 1)
+
+[node name="House2" type="ColorRect" parent="Board/SpaceMarkers/Marker29" unique_id=1386248184]
+custom_minimum_size = Vector2(10, 10)
+offset_left = -27.0
+offset_top = -23.0
+offset_bottom = 1.0
+color = Color(0.24705882, 0.5686275, 0.3529412, 1)
+
+[node name="House3" type="ColorRect" parent="Board/SpaceMarkers/Marker29" unique_id=160223728]
+custom_minimum_size = Vector2(10, 10)
+offset_left = -27.0
+offset_top = 3.0
+offset_bottom = 27.0
+color = Color(0.24705882, 0.5686275, 0.3529412, 1)
+
+[node name="House4" type="ColorRect" parent="Board/SpaceMarkers/Marker29" unique_id=228498592]
+offset_left = -59.0
+offset_top = 5.0
+offset_right = -32.0
+offset_bottom = 29.0
+color = Color(0.24705882, 0.5686275, 0.3529412, 1)
+
+[node name="Hotel" type="ColorRect" parent="Board/SpaceMarkers/Marker29" unique_id=1137665034]
+custom_minimum_size = Vector2(15, 15)
+offset_left = 6.0
+offset_top = -16.0
+offset_right = 46.0
+offset_bottom = 24.0
+color = Color(0.99607843, 0, 0, 1)
+
+[node name="Marker30" type="Marker2D" parent="Board/SpaceMarkers" unique_id=1374893798]
+position = Vector2(940, 660)
+
+[node name="Marker31" type="Marker2D" parent="Board/SpaceMarkers" unique_id=1095091951]
+position = Vector2(860, 660)
+
+[node name="House1" type="ColorRect" parent="Board/SpaceMarkers/Marker31" unique_id=1144342694]
+custom_minimum_size = Vector2(10, 10)
+offset_left = -28.0
+offset_top = -52.0
+offset_right = -1.0
+offset_bottom = -28.0
+color = Color(0.24705882, 0.5686275, 0.3529412, 1)
+
+[node name="House2" type="ColorRect" parent="Board/SpaceMarkers/Marker31" unique_id=1460104474]
+custom_minimum_size = Vector2(10, 10)
+offset_left = 3.0
+offset_top = -49.0
+offset_right = 30.0
+offset_bottom = -25.0
+color = Color(0.24705882, 0.5686275, 0.3529412, 1)
+
+[node name="House3" type="ColorRect" parent="Board/SpaceMarkers/Marker31" unique_id=1589213493]
+custom_minimum_size = Vector2(10, 10)
+offset_left = 6.0
+offset_top = -22.0
+offset_right = 33.0
+offset_bottom = 2.0
+color = Color(0.24705882, 0.5686275, 0.3529412, 1)
+
+[node name="House4" type="ColorRect" parent="Board/SpaceMarkers/Marker31" unique_id=1208284180]
+offset_left = -24.0
+offset_top = -26.0
+offset_right = 3.0
+offset_bottom = -2.0
+color = Color(0.24705882, 0.5686275, 0.3529412, 1)
+
+[node name="Hotel" type="ColorRect" parent="Board/SpaceMarkers/Marker31" unique_id=1017681995]
+custom_minimum_size = Vector2(15, 15)
+offset_left = -16.0
+offset_top = 8.0
+offset_right = 24.0
+offset_bottom = 48.0
+color = Color(0.99607843, 0, 0, 1)
+
+[node name="Marker32" type="Marker2D" parent="Board/SpaceMarkers" unique_id=336438205]
+position = Vector2(805, 660)
+
+[node name="House1" type="ColorRect" parent="Board/SpaceMarkers/Marker32" unique_id=1949205027]
+custom_minimum_size = Vector2(10, 10)
+offset_left = -28.0
+offset_top = -52.0
+offset_right = -1.0
+offset_bottom = -28.0
+color = Color(0.24705882, 0.5686275, 0.3529412, 1)
+
+[node name="House2" type="ColorRect" parent="Board/SpaceMarkers/Marker32" unique_id=1195359187]
+custom_minimum_size = Vector2(10, 10)
+offset_left = 3.0
+offset_top = -49.0
+offset_right = 30.0
+offset_bottom = -25.0
+color = Color(0.24705882, 0.5686275, 0.3529412, 1)
+
+[node name="House3" type="ColorRect" parent="Board/SpaceMarkers/Marker32" unique_id=523021710]
+custom_minimum_size = Vector2(10, 10)
+offset_left = 6.0
+offset_top = -22.0
+offset_right = 33.0
+offset_bottom = 2.0
+color = Color(0.24705882, 0.5686275, 0.3529412, 1)
+
+[node name="House4" type="ColorRect" parent="Board/SpaceMarkers/Marker32" unique_id=1469589272]
+offset_left = -24.0
+offset_top = -26.0
+offset_right = 3.0
+offset_bottom = -2.0
+color = Color(0.24705882, 0.5686275, 0.3529412, 1)
+
+[node name="Hotel" type="ColorRect" parent="Board/SpaceMarkers/Marker32" unique_id=1033720100]
+custom_minimum_size = Vector2(15, 15)
+offset_left = -16.0
+offset_top = 8.0
+offset_right = 24.0
+offset_bottom = 48.0
+color = Color(0.99607843, 0, 0, 1)
+
+[node name="Marker33" type="Marker2D" parent="Board/SpaceMarkers" unique_id=205406239]
+position = Vector2(750, 660)
+
+[node name="Marker34" type="Marker2D" parent="Board/SpaceMarkers" unique_id=551260733]
+position = Vector2(700, 660)
+
+[node name="House1" type="ColorRect" parent="Board/SpaceMarkers/Marker34" unique_id=420509873]
+custom_minimum_size = Vector2(10, 10)
+offset_left = -28.0
+offset_top = -52.0
+offset_right = -1.0
+offset_bottom = -28.0
+color = Color(0.24705882, 0.5686275, 0.3529412, 1)
+
+[node name="House2" type="ColorRect" parent="Board/SpaceMarkers/Marker34" unique_id=717324334]
+custom_minimum_size = Vector2(10, 10)
+offset_left = 3.0
+offset_top = -49.0
+offset_right = 30.0
+offset_bottom = -25.0
+color = Color(0.24705882, 0.5686275, 0.3529412, 1)
+
+[node name="House3" type="ColorRect" parent="Board/SpaceMarkers/Marker34" unique_id=945183323]
+custom_minimum_size = Vector2(10, 10)
+offset_left = 6.0
+offset_top = -22.0
+offset_right = 33.0
+offset_bottom = 2.0
+color = Color(0.24705882, 0.5686275, 0.3529412, 1)
+
+[node name="House4" type="ColorRect" parent="Board/SpaceMarkers/Marker34" unique_id=1716982000]
+offset_left = -24.0
+offset_top = -26.0
+offset_right = 3.0
+offset_bottom = -2.0
+color = Color(0.24705882, 0.5686275, 0.3529412, 1)
+
+[node name="Hotel" type="ColorRect" parent="Board/SpaceMarkers/Marker34" unique_id=1096075434]
+custom_minimum_size = Vector2(15, 15)
+offset_left = -16.0
+offset_top = 8.0
+offset_right = 24.0
+offset_bottom = 48.0
+color = Color(0.99607843, 0, 0, 1)
+
+[node name="Marker35" type="Marker2D" parent="Board/SpaceMarkers" unique_id=1665592800]
+position = Vector2(645, 660)
+
+[node name="Marker36" type="Marker2D" parent="Board/SpaceMarkers" unique_id=648714529]
+position = Vector2(590, 660)
+
+[node name="Marker37" type="Marker2D" parent="Board/SpaceMarkers" unique_id=925667927]
+position = Vector2(535, 660)
+
+[node name="House1" type="ColorRect" parent="Board/SpaceMarkers/Marker37" unique_id=126846926]
+custom_minimum_size = Vector2(10, 10)
+offset_left = -28.0
+offset_top = -52.0
+offset_right = -1.0
+offset_bottom = -28.0
+color = Color(0.24705882, 0.5686275, 0.3529412, 1)
+
+[node name="House2" type="ColorRect" parent="Board/SpaceMarkers/Marker37" unique_id=612843307]
+custom_minimum_size = Vector2(10, 10)
+offset_left = 3.0
+offset_top = -49.0
+offset_right = 30.0
+offset_bottom = -25.0
+color = Color(0.24705882, 0.5686275, 0.3529412, 1)
+
+[node name="House3" type="ColorRect" parent="Board/SpaceMarkers/Marker37" unique_id=812800578]
+custom_minimum_size = Vector2(10, 10)
+offset_left = 6.0
+offset_top = -22.0
+offset_right = 33.0
+offset_bottom = 2.0
+color = Color(0.24705882, 0.5686275, 0.3529412, 1)
+
+[node name="House4" type="ColorRect" parent="Board/SpaceMarkers/Marker37" unique_id=71931920]
+offset_left = -24.0
+offset_top = -26.0
+offset_right = 3.0
+offset_bottom = -2.0
+color = Color(0.24705882, 0.5686275, 0.3529412, 1)
+
+[node name="Hotel" type="ColorRect" parent="Board/SpaceMarkers/Marker37" unique_id=254468207]
+custom_minimum_size = Vector2(15, 15)
+offset_left = -16.0
+offset_top = 8.0
+offset_right = 24.0
+offset_bottom = 48.0
+color = Color(0.99607843, 0, 0, 1)
+
+[node name="Marker38" type="Marker2D" parent="Board/SpaceMarkers" unique_id=1681541598]
+position = Vector2(485, 660)
+
+[node name="Marker39" type="Marker2D" parent="Board/SpaceMarkers" unique_id=761821974]
+position = Vector2(425, 660)
+
+[node name="House1" type="ColorRect" parent="Board/SpaceMarkers/Marker39" unique_id=1390967112]
+custom_minimum_size = Vector2(10, 10)
+offset_left = -28.0
+offset_top = -52.0
+offset_right = -1.0
+offset_bottom = -28.0
+color = Color(0.24705882, 0.5686275, 0.3529412, 1)
+
+[node name="House2" type="ColorRect" parent="Board/SpaceMarkers/Marker39" unique_id=1186299529]
+custom_minimum_size = Vector2(10, 10)
+offset_left = 3.0
+offset_top = -49.0
+offset_right = 30.0
+offset_bottom = -25.0
+color = Color(0.24705882, 0.5686275, 0.3529412, 1)
+
+[node name="House3" type="ColorRect" parent="Board/SpaceMarkers/Marker39" unique_id=662977975]
+custom_minimum_size = Vector2(10, 10)
+offset_left = 6.0
+offset_top = -22.0
+offset_right = 33.0
+offset_bottom = 2.0
+color = Color(0.24705882, 0.5686275, 0.3529412, 1)
+
+[node name="House4" type="ColorRect" parent="Board/SpaceMarkers/Marker39" unique_id=320379013]
+offset_left = -24.0
+offset_top = -26.0
+offset_right = 3.0
+offset_bottom = -2.0
+color = Color(0.24705882, 0.5686275, 0.3529412, 1)
+
+[node name="Hotel" type="ColorRect" parent="Board/SpaceMarkers/Marker39" unique_id=879078951]
+custom_minimum_size = Vector2(15, 15)
+offset_left = -16.0
+offset_top = 8.0
+offset_right = 24.0
+offset_bottom = 48.0
+color = Color(0.99607843, 0, 0, 1)
 
 [node name="Dice" parent="." unique_id=1045027224 instance=ExtResource("2_kelw5")]
 position = Vector2(1048, 488)

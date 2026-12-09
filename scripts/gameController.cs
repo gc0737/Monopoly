@@ -70,6 +70,8 @@ public partial class GameController : Node
 			return;
 		}
 
+		BoardView.RefreshBuildings(_game.Board);
+
 		_activeRollButton = RollButton ?? BoardView.RollButton;
 		if (_activeRollButton != null)
 		{
@@ -219,6 +221,7 @@ public partial class GameController : Node
 		try
 		{
 			action();
+			BoardView.RefreshBuildings(_game.Board);
 			while (_visualQueue.Count > 0 && !_exiting)
 			{
 				Func<Task> next = _visualQueue.Dequeue();
@@ -330,8 +333,13 @@ public partial class GameController : Node
 		if (RollForDoublesButton != null) RollForDoublesButton.Disabled = !jailChoice;
 		if (AuctionPassButton != null) AuctionPassButton.Disabled = !auctionChoice;
 		if (AuctionConfirmButton != null) AuctionConfirmButton.Disabled = !auctionChoice;
-		if (PendingPropertyLabel != null && _game.PendingProperty != null)
-			PendingPropertyLabel.Text = $"{_game.PendingProperty.Name} — ${_game.PendingProperty.Price}";
+		if (PendingPropertyLabel != null)
+		{
+			PendingPropertyLabel.Text = _game.PendingProperty != null
+				? $"{_game.PendingProperty.Name} — ${_game.PendingProperty.Price}"
+				: "";
+		}
+
 
 		if (_runningAction) return;
 		if (_failed)

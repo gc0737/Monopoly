@@ -23,7 +23,7 @@
 [ext_resource type="Script" uid="uid://cwhh2fygyd88e" path="res://scripts/BoardController.cs" id="20_pg2xm"]
 [ext_resource type="Script" uid="uid://bixnkegqt47ne" path="res://scripts/ChancePopUp.cs" id="22_1iff4"]
 [ext_resource type="PackedScene" uid="uid://bxpq8vr3ygivu" path="res://scenes/objects/dice_roll_screen.tscn" id="22_8b66f"]
-[ext_resource type="Script" uid="uid://dhkhgt24bddg7" path="res://scripts/gameController.cs" id="24_1iff4"]
+[ext_resource type="Script" uid="uid://btywekgi6eq5k" path="res://scripts/GameController.cs" id="24_1iff4"]
 
 [node name="Game" type="Node2D" unique_id=2078789937]
 
@@ -1236,9 +1236,10 @@ position = Vector2(941, 57)
 [node name="BottomRight" type="Marker2D" parent="BoardCorners" unique_id=192789064]
 position = Vector2(942, 659)
 
-[node name="BoardController" type="Node2D" parent="." unique_id=1147804255 node_paths=PackedStringArray("GO", "TopLeft", "TopRight", "BottomRight", "Tokens", "DiceOne", "DiceTwo", "MoneyLabels")]
+[node name="BoardController" type="Node2D" parent="." unique_id=1147804255 node_paths=PackedStringArray("BoardSpaceMarkers", "GO", "TopLeft", "TopRight", "BottomRight", "Tokens", "DiceOne", "DiceTwo")]
 position = Vector2(332, 253)
 script = ExtResource("20_pg2xm")
+BoardSpaceMarkers = [NodePath("../Board/SpaceMarkers")]
 GO = NodePath("../BoardCorners/GO")
 TopLeft = NodePath("../BoardCorners/TopLeft")
 TopRight = NodePath("../BoardCorners/TopRight")
@@ -1246,8 +1247,6 @@ BottomRight = NodePath("../BoardCorners/BottomRight")
 Tokens = [NodePath("../Tokens/token_1"), NodePath("../Tokens/token_2"), NodePath("../Tokens/token_3"), NodePath("../Tokens/token_4")]
 DiceOne = NodePath("../Dice")
 DiceTwo = NodePath("../Dice2")
-DiceFaces = Array[Texture2D]([null, null, null, null, null, null])
-MoneyLabels = [NodePath("../MoneyUI/PlayerMoneyList/Player1Money"), NodePath("../MoneyUI/PlayerMoneyList/Player2Money"), NodePath("../MoneyUI/PlayerMoneyList/Player3Money"), NodePath("../MoneyUI/PlayerMoneyList/Player4Money")]
 
 [node name="ChancePopup" type="AcceptDialog" parent="." unique_id=779367484]
 oversampling_override = 1.0
@@ -1274,15 +1273,30 @@ offset_top = 336.0
 offset_right = -187.0
 offset_bottom = 396.0
 
-[node name="GameController" type="Node2D" parent="." unique_id=541524801 node_paths=PackedStringArray("BoardView", "RollButton", "EndTurnButton", "BuyPropertyModal", "BuyPropertyButton", "DeclinePropertyButton", "PendingPropertyLabel")]
+[node name="GameController" type="Node2D" parent="." unique_id=541524801 node_paths=PackedStringArray("BoardView", "RollButton", "EndTurnButton", "BuyPropertyModal", "JailChoiceModal", "AuctionModal", "BuyPropertyButton", "DeclinePropertyButton", "PayBailButton", "UseJailCardButton", "RollForDoublesButton", "PendingPropertyLabel", "AuctionPassButton", "AuctionConfirmButton", "AuctionWinnerSelect", "AuctionBidInput", "PropertySelect", "BuildHouseButton", "SellHouseButton", "MortgageButton", "UnmortgageButton", "TradeButton")]
 script = ExtResource("24_1iff4")
 BoardView = NodePath("../BoardController")
 RollButton = NodePath("../Buttons/RollButton")
 EndTurnButton = NodePath("../Buttons/EndTurnButton")
-BuyPropertyModal = NodePath("../GameUI/BuyPropertyModal")
-BuyPropertyButton = NodePath("../GameUI/BuyPropertyModal/VBoxContainer/HBoxContainer/BuyPropertyButton")
-DeclinePropertyButton = NodePath("../GameUI/BuyPropertyModal/VBoxContainer/HBoxContainer/DeclinePropertyButton")
+BuyPropertyModal = NodePath("../BuyPropertyModal")
+JailChoiceModal = NodePath("../JailChoiceModal")
+AuctionModal = NodePath("../AuctionModal")
+BuyPropertyButton = NodePath("../Buttons/Buy")
+DeclinePropertyButton = NodePath("../HBoxContainer/Decline Property")
+PayBailButton = NodePath("../HBoxContainer/Pay Bail Button")
+UseJailCardButton = NodePath("../HBoxContainer/Use Jail Card Button")
+RollForDoublesButton = NodePath("../HBoxContainer/Roll for Doubles")
 PendingPropertyLabel = NodePath("../GameUI/BuyPropertyModal/VBoxContainer/PendingPropertyLabel")
+AuctionPassButton = NodePath("../HBoxContainer/Auction Pass Button")
+AuctionConfirmButton = NodePath("../HBoxContainer/Auction Confirm Button")
+AuctionWinnerSelect = NodePath("../AuctionModal/AuctionWinnerSelect")
+AuctionBidInput = NodePath("../AuctionModal/AuctionBidInput")
+PropertySelect = NodePath("../HBoxContainer/PropertySelect")
+BuildHouseButton = NodePath("../HBoxContainer/BuildHouseButton")
+SellHouseButton = NodePath("../HBoxContainer/SellHouseButton")
+MortgageButton = NodePath("../HBoxContainer/MortgageButton")
+UnmortgageButton = NodePath("../HBoxContainer/UnmortgageButton")
+TradeButton = NodePath("../HBoxContainer/TradeButton")
 
 [node name="MoneyUI" type="CanvasLayer" parent="." unique_id=1398281522]
 
@@ -1328,15 +1342,80 @@ layout_mode = 2
 layout_mode = 2
 text = "Would you like to purchase this property?"
 
-[node name="HBoxContainer" type="HBoxContainer" parent="GameUI/BuyPropertyModal/VBoxContainer" unique_id=1186156192]
+[node name="HBoxContainer" type="HBoxContainer" parent="." unique_id=1280421538]
+visible = false
+offset_right = 40.0
+offset_bottom = 40.0
+
+[node name="PropertySelect" type="OptionButton" parent="HBoxContainer" unique_id=523371062]
+visible = false
 layout_mode = 2
 
-[node name="BuyPropertyButton" type="Button" parent="GameUI/BuyPropertyModal/VBoxContainer/HBoxContainer" unique_id=1029291716]
+[node name="BuildHouseButton" type="Button" parent="HBoxContainer" unique_id=1370844319]
+visible = false
 layout_mode = 2
-text = "Buy property"
 
-[node name="DeclinePropertyButton" type="Button" parent="GameUI/BuyPropertyModal/VBoxContainer/HBoxContainer" unique_id=1888425496]
+[node name="SellHouseButton" type="Button" parent="HBoxContainer" unique_id=1395277256]
+visible = false
 layout_mode = 2
-text = "Decline / Auction"
+
+[node name="MortgageButton" type="Button" parent="HBoxContainer" unique_id=1333570007]
+visible = false
+layout_mode = 2
+
+[node name="UnmortgageButton" type="Button" parent="HBoxContainer" unique_id=1583500026]
+visible = false
+layout_mode = 2
+
+[node name="TradeButton" type="Button" parent="HBoxContainer" unique_id=977550711]
+visible = false
+layout_mode = 2
+
+[node name="Decline Property" type="Button" parent="HBoxContainer" unique_id=734184629]
+visible = false
+layout_mode = 2
+
+[node name="Pay Bail Button" type="Button" parent="HBoxContainer" unique_id=1629984974]
+visible = false
+layout_mode = 2
+
+[node name="Use Jail Card Button" type="Button" parent="HBoxContainer" unique_id=767716393]
+visible = false
+layout_mode = 2
+
+[node name="Roll for Doubles" type="Button" parent="HBoxContainer" unique_id=355075734]
+visible = false
+layout_mode = 2
+
+[node name="Auction Pass Button" type="Button" parent="HBoxContainer" unique_id=770081650]
+visible = false
+layout_mode = 2
+
+[node name="Auction Confirm Button" type="Button" parent="HBoxContainer" unique_id=1950509545]
+visible = false
+layout_mode = 2
+
+[node name="BuyPropertyModal" type="PanelContainer" parent="." unique_id=136634819]
+visible = false
+offset_right = 40.0
+offset_bottom = 40.0
+
+[node name="JailChoiceModal" type="PanelContainer" parent="." unique_id=85604580]
+visible = false
+offset_right = 40.0
+offset_bottom = 40.0
+
+[node name="AuctionModal" type="PanelContainer" parent="." unique_id=1616466239]
+visible = false
+offset_right = 40.0
+offset_bottom = 40.0
+
+[node name="AuctionWinnerSelect" type="OptionButton" parent="AuctionModal" unique_id=5927490]
+visible = false
+layout_mode = 2
+
+[node name="AuctionBidInput" type="SpinBox" parent="AuctionModal" unique_id=1215440528]
+visible = false
+layout_mode = 2
 
 [editable path="GameplayUI"]

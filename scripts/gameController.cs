@@ -36,7 +36,13 @@ public partial class GameController : Node
 	[Export] public Button AuctionConfirmButton;
 	[Export] public OptionButton AuctionWinnerSelect;
 	[Export] public SpinBox AuctionBidInput;
-
+	[Export] public OptionButton PropertySelect;
+	[Export] public Button BuildHouseButton;
+	[Export] public Button SellHouseButton;
+	[Export] public Button MortgageButton;
+	[Export] public Button UnmortgageButton;
+	[Export] public Button TradeButton;
+	private readonly List<PropertyTile> _selectableProperties = new();
 	private GameManager _game;
 	private Button _activeRollButton;
 	private bool _initialized;
@@ -90,6 +96,11 @@ public partial class GameController : Node
 		if (RollForDoublesButton != null) RollForDoublesButton.Pressed += RollForDoubles;
 		if (AuctionPassButton != null) AuctionPassButton.Pressed += PassAuction;
 		if (AuctionConfirmButton != null) AuctionConfirmButton.Pressed += ConfirmAuction;
+		if (BuildHouseButton != null) BuildHouseButton.Pressed += OnBuildHousePressed;
+		if (SellHouseButton != null) SellHouseButton.Pressed += OnSellHousePressed;
+		if (MortgageButton != null) MortgageButton.Pressed += OnMortgagePressed;
+		if (UnmortgageButton != null) UnmortgageButton.Pressed += OnUnmortgagePressed;
+		if (TradeButton != null) TradeButton.Pressed += OnTradePressed;
 
 		// Subscribe to actual game events, not a second copy of game rules.
 		_game.OnDiceRolled += HandleDiceRolled;
@@ -378,6 +389,8 @@ public partial class GameController : Node
 		BoardView.ShowStatus((_lastLog.Length > 0 ? _lastLog + "\n" : "") +
 			$"{_game.CurrentPlayer.Name}'s turn. {instruction}");
 		if (IsCurrentPlayerBot) ScheduleBotStep();
+
+		RefreshPropertySelector(_game.CurrentPlayer);
 	}
 
 	private void ScheduleBotStep()
@@ -429,6 +442,7 @@ public partial class GameController : Node
 					break;
 				}
 			case TurnPhase.TurnComplete:
+				BotManageFinances(bot);
 				TryBotBuildHouses(bot);
 				_game.EndTurn();
 				break;
@@ -454,6 +468,181 @@ public partial class GameController : Node
 		}
 	}
 
+	private void RefreshPropertySelector(Player activePlayer)
+	{
+		if (PropertySelect == null) return;
+
+		PropertyTile previouslySelected = GetSelectedProperty();
+		PropertySelect.Clear();
+		_selectableProperties.Clear();
+
+		if (activePlayer == null) return;
+
+		foreach (PropertyTile prop in activePlayer.Properties)
+		{
+			if (prop == null) continue;
+			int idx = _selectableProperties.Count;
+			_selectableProperties.Add(prop);
+
+			string status = prop.IsMortgaged ? " [Mortgaged]" :
+				prop.Houses >= 5 ? " [Hotel]" :
+				prop.Houses > 0 ? $" [{prop.Houses}H]" : "";
+			PropertySelect.AddItem($"{prop.Name}{status}", idx);
+		}
+
+		if (previouslySelected != null)
+		{
+			int prevIndex = _selectableProperties.IndexOf(previouslySelected);
+			if (prevIndex >= 0)
+				PropertySelect.Select(prevIndex);
+		}
+		else if (_selectableProperties.Count > 0)
+		{
+			PropertySelect.Select(0);
+		}
+	}
+
+	private PropertyTile GetSelectedProperty()
+	{
+		if (PropertySelect == null || _selectableProperties.Count == 0)
+			return null;
+
+		int idx = PropertySelect.Selected;
+		if (idx < 0 || idx >= _selectableProperties.Count)
+			return null;
+
+		return _selectableProperties[idx];
+	}
+
+	private void OnBuildHousePressed()
+	{
+		if (!CanHumanAct(TurnPhase.TurnComplete)) return;
+		Player player = _game.CurrentPlayer;
+		PropertyTile prop = GetSelectedProperty();
+		if (player == null || prop == null) return;
+
+		_ = RunGameAction(() => _game.BuildHouse(player, prop));
+	}
+
+	private void OnSellHousePressed()
+	{
+		if (IsCurrentPlayerBot || _runningAction || !GameActive) return;
+		Player player = _game.CurrentPlayer;
+		PropertyTile prop = GetSelectedProperty();
+		if (player == null || prop == null) return;
+
+		_ = RunGameAction(() => _game.SellHouse(player, prop));
+	}
+
+	private void OnMortgagePressed()
+	{
+		if (IsCurrentPlayerBot || _runningAction || !GameActive) return;
+		Player player = _game.CurrentPlayer;
+		PropertyTile prop = GetSelectedProperty();
+		if (player == null || prop == null) return;
+
+		_ = RunGameAction(() => _game.MortgageProperty(player, prop));
+	}
+
+	private void OnUnmortgagePressed()
+	{
+		if (!CanHumanAct(TurnPhase.TurnComplete)) return;
+		Player player = _game.CurrentPlayer;
+		PropertyTile prop = GetSelectedProperty();
+		if (player == null || prop == null) return;
+
+		_ = RunGameAction(() => _game.UnmortgageProperty(player, prop));
+	}
+
+	private void OnTradePressed()
+	{
+		if (!CanHumanAct(TurnPhase.TurnComplete)) return;
+		Player proposer = _game.CurrentPlayer;
+		if (proposer == null || _game.Players.Count < 2) return;
+
+		Player recipient = _game.Players.FirstOrDefault(p => p != proposer);
+		if (recipient == null) return;
+
+		PropertyTile selectedProp = GetSelectedProperty();
+		var offer = new TradeOffer
+		{
+			Proposer = proposer,
+			Recipient = recipient
+		};
+
+		if (selectedProp != null && selectedProp.Owner == proposer)
+			offer.OfferedProperties.Add(selectedProp);
+
+		if (recipient.IsBot && !EvaluateBotTrade(recipient, offer))
+		{
+			HandleGameLog($"{recipient.Name} declined the trade offer from {proposer.Name}.");
+			RefreshTurnUI();
+			return;
+		}
+
+		_ = RunGameAction(() => _game.ExecuteTrade(offer));
+	}
+
+	private void BotManageFinances(Player bot)
+	{
+		if (bot == null || !bot.IsBot) return;
+
+		foreach (PropertyTile prop in bot.Properties.ToList())
+		{
+			if (prop != null && prop.IsMortgaged && bot.Money - prop.UnmortgageCost >= 250)
+			{
+				_game.UnmortgageProperty(bot, prop);
+			}
+		}
+
+		if (bot.Money < 100)
+		{
+			foreach (PropertyTile prop in bot.Properties
+				.Where(p => p != null && !p.IsMortgaged && p.Houses == 0 && !_game.PlayerHasMonopoly(bot, p.Color))
+				.OrderBy(p => p.Price)
+				.ToList())
+			{
+				_game.MortgageProperty(bot, prop);
+				if (bot.Money >= 100) break;
+			}
+		}
+
+		while (bot.Money < 100)
+		{
+			PropertyTile houseTarget = bot.Properties
+				.Where(p => p != null && p.Houses > 0)
+				.OrderByDescending(p => p.Houses)
+				.FirstOrDefault();
+
+			if (houseTarget == null || !_game.SellHouse(bot, houseTarget))
+				break;
+		}
+	}
+
+	private float EstimatePropertyValue(Player evaluator, PropertyTile prop)
+	{
+		if (prop == null) return 0f;
+		float baseVal = prop.Price;
+		var group = _game.Board.GetPropertiesByColor(prop.Color);
+		bool completesMonopoly = prop.Type == TileType.Property &&
+			group.Count > 0 &&
+			group.Count(p => p.Owner == evaluator) == group.Count - 1;
+
+		return completesMonopoly ? baseVal * 2.0f : baseVal;
+	}
+	private bool EvaluateBotTrade(Player bot, TradeOffer offer)
+	{
+		float receivedValue = offer.OfferedCash
+			+ (offer.OfferedJailCards * 75f)
+			+ offer.OfferedProperties.Sum(p => EstimatePropertyValue(bot, p));
+
+		float givenValue = offer.RequestedCash
+			+ (offer.RequestedJailCards * 75f)
+			+ offer.RequestedProperties.Sum(p => EstimatePropertyValue(offer.Proposer, p));
+
+		if (givenValue <= 0f) return receivedValue > 0f;
+		return receivedValue >= givenValue * 1.1f;
+	}
 	public override void _ExitTree()
 	{
 		_exiting = true;
@@ -467,7 +656,7 @@ public partial class GameController : Node
 			_game.OnGameLog -= HandleGameLog;
 			_game.OnPhaseChanged -= HandlePhaseChanged;
 			_game.OnPlayerBankrupt -= HandleBankruptcy;
-		}
+		}	
 		if (GodotObject.IsInstanceValid(_activeRollButton)) _activeRollButton.Pressed -= RequestRoll;
 		if (GodotObject.IsInstanceValid(EndTurnButton)) EndTurnButton.Pressed -= RequestEndTurn;
 		if (GodotObject.IsInstanceValid(BuyPropertyButton)) BuyPropertyButton.Pressed -= BuyProperty;
@@ -477,5 +666,10 @@ public partial class GameController : Node
 		if (GodotObject.IsInstanceValid(RollForDoublesButton)) RollForDoublesButton.Pressed -= RollForDoubles;
 		if (GodotObject.IsInstanceValid(AuctionPassButton)) AuctionPassButton.Pressed -= PassAuction;
 		if (GodotObject.IsInstanceValid(AuctionConfirmButton)) AuctionConfirmButton.Pressed -= ConfirmAuction;
+		if (GodotObject.IsInstanceValid(BuildHouseButton)) BuildHouseButton.Pressed -= OnBuildHousePressed;
+		if (GodotObject.IsInstanceValid(SellHouseButton)) SellHouseButton.Pressed -= OnSellHousePressed;
+		if (GodotObject.IsInstanceValid(MortgageButton)) MortgageButton.Pressed -= OnMortgagePressed;
+		if (GodotObject.IsInstanceValid(UnmortgageButton)) UnmortgageButton.Pressed -= OnUnmortgagePressed;
+		if (GodotObject.IsInstanceValid(TradeButton)) TradeButton.Pressed -= OnTradePressed;
 	}
 }

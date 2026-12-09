@@ -1,7 +1,7 @@
 using Godot;
 using Godot.Collections;
 
-public partial class ChancePopup : AcceptDialog
+public partial class ChancePopUp : AcceptDialog
 {
 	[Export]
 	public TextureRect CardImage { get; set; }

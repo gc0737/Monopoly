@@ -38,10 +38,10 @@ scale = Vector2(3.54, 3.5850003)
 [node name="Board" parent="." unique_id=68322557 instance=ExtResource("1_sul5r")]
 
 [node name="Dice" parent="." unique_id=1045027224 instance=ExtResource("2_kelw5")]
-position = Vector2(1048, 488)
+position = Vector2(1049, 427)
 
 [node name="Dice2" parent="." unique_id=1696079679 instance=ExtResource("2_kelw5")]
-position = Vector2(1112, 488)
+position = Vector2(1115, 427)
 
 [node name="logo" parent="." unique_id=1477832261 instance=ExtResource("11_kp23o")]
 position = Vector2(640, 336)
@@ -55,28 +55,28 @@ offset_bottom = 48.0
 [node name="Buttons" type="Node" parent="." unique_id=101024413]
 
 [node name="Auction" parent="Buttons" unique_id=858086788 instance=ExtResource("6_5v6r0")]
-offset_left = -400.0
-offset_top = 248.0
-offset_right = -160.0
-offset_bottom = 312.0
+offset_left = 19.0
+offset_top = 540.0
+offset_right = 259.0
+offset_bottom = 604.0
 
 [node name="Sell" parent="Buttons" unique_id=2092593007 instance=ExtResource("9_3xj4h")]
-offset_left = -400.0
-offset_top = 88.0
-offset_right = -160.0
-offset_bottom = 152.0
+offset_left = 20.0
+offset_top = 394.0
+offset_right = 260.0
+offset_bottom = 458.0
 
 [node name="Pay" parent="Buttons" unique_id=745863746 instance=ExtResource("10_5v6r0")]
-offset_left = -400.0
-offset_top = 168.0
-offset_right = -160.0
-offset_bottom = 232.0
+offset_left = 23.0
+offset_top = 468.0
+offset_right = 263.0
+offset_bottom = 532.0
 
 [node name="Buy" parent="Buttons" unique_id=1066680588 instance=ExtResource("11_uyinl")]
-offset_left = -400.0
-offset_top = 8.0
-offset_right = -160.0
-offset_bottom = 72.0
+offset_left = 18.0
+offset_top = 324.0
+offset_right = 258.0
+offset_bottom = 388.0
 
 [node name="Hotels" parent="Buttons" unique_id=1555533549 instance=ExtResource("8_2a8rs")]
 offset_left = 992.0
@@ -113,10 +113,10 @@ offset_bottom = 608.0
 text = "Roll Dice"
 
 [node name="EndTurnButton" parent="Buttons" unique_id=1709101362 instance=ExtResource("15_3jaai")]
-offset_left = 30.0
-offset_top = 553.0
-offset_right = 236.0
-offset_bottom = 617.0
+offset_left = 31.0
+offset_top = 622.0
+offset_right = 237.0
+offset_bottom = 686.0
 
 [node name="Tokens" type="Node" parent="." unique_id=668043844]
 
@@ -191,10 +191,10 @@ expand_mode = 1
 stretch_mode = 5
 
 [node name="DiceRollScreen" parent="." unique_id=1250823742 instance=ExtResource("22_8b66f")]
-offset_left = -352.0
-offset_top = 336.0
-offset_right = -187.0
-offset_bottom = 396.0
+offset_left = 1055.0
+offset_top = 476.0
+offset_right = 1220.0
+offset_bottom = 536.0
 
 [node name="GameController" type="Node2D" parent="." unique_id=541524801 node_paths=PackedStringArray("BoardView", "RollButton", "EndTurnButton", "BuyPropertyModal", "BuyPropertyButton", "DeclinePropertyButton", "PendingPropertyLabel")]
 script = ExtResource("24_1iff4")

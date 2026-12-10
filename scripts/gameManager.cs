@@ -21,6 +21,18 @@ public enum JailChoice
 	RollForDoubles //roll dice, doubles escape immediately, 3 failed rolls forces $50 fine  + move
 }
 
+public class TradeOffer
+{
+	public Player Proposer { get; set; }
+	public Player Recipient { get; set; }
+	public int OfferedCash { get; set; }
+	public int RequestedCash { get; set; }
+	public List<PropertyTile> OfferedProperties { get; set; } = new();
+	public List<PropertyTile> RequestedProperties { get; set; } = new();
+	public int OfferedJailCards { get; set; }
+	public int RequestedJailCards { get; set; }
+}
+
 //authoritative Monopoly state and rules engine; works alongside BoardController
 public class GameManager
 {
@@ -426,6 +438,26 @@ public class GameManager
 		return true;
 	}
 
+	//sells one house for half the purchase price
+	public bool SellHouse(Player player, PropertyTile property)
+	{
+		if (property.Type != TileType.Property || property.Owner != player) return false;
+		if (property.Houses <= 0) return false;
+
+		var group = Board.GetPropertiesByColor(property.Color);
+		//cannot sell from a property that has fewer houses than another property in the color group
+		int maxHousesInGroup = group.Max(p => p.Houses);
+		if (property.Houses < maxHousesInGroup) return false;
+
+		int refund = property.HouseCost / 2;
+		property.Houses--;
+		player.AdjustMoney(refund);
+		OnMoneyChanged?.Invoke(player, player.Money);
+		string label = property.Houses == 4 ? "a Hotel (downgraded to 4 houses)" : $"a house ({property.Houses} left)";
+		OnGameLog?.Invoke($"{player.Name} sold {label} on {property.Name} for ${refund}.");
+		return true;
+	}
+
 	//mortgages an unimproved owned property for half its purchase price 
 	//GODOT UI: call this from a Mortgage button on a selected owned property
 	public bool MortgageProperty(Player player, PropertyTile property)
@@ -454,6 +486,64 @@ public class GameManager
 		player.AdjustMoney(-property.UnmortgageCost);
 		OnMoneyChanged?.Invoke(player, player.Money);
 		OnGameLog?.Invoke($"{player.Name} unmortgaged {property.Name} for ${property.UnmortgageCost}.");
+		return true;
+	}
+
+	public bool ExecuteTrade(TradeOffer offer)
+	{
+		if (offer == null || offer.Proposer == null || offer.Recipient == null || offer.Proposer == offer.Recipient)
+			return false;
+		if (offer.OfferedCash < 0 || offer.RequestedCash < 0 || offer.OfferedJailCards < 0 || offer.RequestedJailCards < 0)
+			return false;
+		if (offer.Proposer.Money < offer.OfferedCash || offer.Recipient.Money < offer.RequestedCash)
+			return false;
+		if (offer.Proposer.GetOutOfJailCards < offer.OfferedJailCards || offer.Recipient.GetOutOfJailCards < offer.RequestedJailCards)
+			return false;
+
+		// Verify ownership and ensure neither side is trading properties in a color group that still has buildings
+		bool ValidProperties(Player owner, List<PropertyTile> props) =>
+			props.All(p => p != null && p.Owner == owner &&
+				!Board.GetPropertiesByColor(p.Color).Any(g => g.Houses > 0));
+
+		if (!ValidProperties(offer.Proposer, offer.OfferedProperties) ||
+			!ValidProperties(offer.Recipient, offer.RequestedProperties))
+			return false;
+
+		// Transfer cash
+		if (offer.OfferedCash > 0)
+		{
+			offer.Proposer.AdjustMoney(-offer.OfferedCash);
+			offer.Recipient.AdjustMoney(offer.OfferedCash);
+		}
+		if (offer.RequestedCash > 0)
+		{
+			offer.Recipient.AdjustMoney(-offer.RequestedCash);
+			offer.Proposer.AdjustMoney(offer.RequestedCash);
+		}
+
+		// Transfer properties
+		foreach (var prop in offer.OfferedProperties)
+		{
+			offer.Proposer.Properties.Remove(prop);
+			prop.Owner = offer.Recipient;
+			offer.Recipient.Properties.Add(prop);
+		}
+		foreach (var prop in offer.RequestedProperties)
+		{
+			offer.Recipient.Properties.Remove(prop);
+			prop.Owner = offer.Proposer;
+			offer.Proposer.Properties.Add(prop);
+		}
+
+		// Transfer Get Out of Jail Free cards
+		offer.Proposer.GetOutOfJailCards -= offer.OfferedJailCards;
+		offer.Recipient.GetOutOfJailCards += offer.OfferedJailCards;
+		offer.Recipient.GetOutOfJailCards -= offer.RequestedJailCards;
+		offer.Proposer.GetOutOfJailCards += offer.RequestedJailCards;
+
+		OnMoneyChanged?.Invoke(offer.Proposer, offer.Proposer.Money);
+		OnMoneyChanged?.Invoke(offer.Recipient, offer.Recipient.Money);
+		OnGameLog?.Invoke($"Trade completed between {offer.Proposer.Name} and {offer.Recipient.Name}.");
 		return true;
 	}
 
@@ -509,7 +599,7 @@ public class GameManager
 						player.ReleaseFromJail();
 						_rolledDoublesThisTurn = false;
 						ChargePlayer(player, 50, creditor: null, reason: "3rd-turn Jail fine");
-						if (player.Money < 0) return;
+						if (player.Money < 0 || !Players.Contains(player)) return;
 						ExecuteMovement(player, Dice.Total, awardGo: true);
 					}
 					else
@@ -530,13 +620,18 @@ public class GameManager
 		{
 			new Card("Advance to GO (Collect $200)", DeckType.Chance, CardEffectType.MoveToIndex, 0),
 			new Card("Advance to Illinois Avenue", DeckType.Chance, CardEffectType.MoveToIndex, 24),
+			new Card("Advance to St. Charles Place", DeckType.Chance, CardEffectType.MoveToIndex, 11),
 			new Card("Advance to Boardwalk", DeckType.Chance, CardEffectType.MoveToIndex, 39),
+			new Card("Take a trip to Reading Railroad", DeckType.Chance, CardEffectType.MoveToIndex, 5),
 			new Card("Advance to nearest Railroad (Pay 2x rent)", DeckType.Chance, CardEffectType.NearestRailroad),
 			new Card("Advance to nearest Utility (Roll & pay 10x if owned)", DeckType.Chance, CardEffectType.NearestUtility),
 			new Card("Go Back 3 Spaces", DeckType.Chance, CardEffectType.MoveRelative, -3),
 			new Card("Go directly to Jail", DeckType.Chance, CardEffectType.GoToJail),
 			new Card("Get Out of Jail Free", DeckType.Chance, CardEffectType.GetOutOfJailFree),
 			new Card("Bank pays you dividend of $50", DeckType.Chance, CardEffectType.CollectMoney, 50),
+			new Card("Your building loan matures. Collect $150", DeckType.Chance, CardEffectType.CollectMoney, 150),
+			new Card("Speeding fine $15", DeckType.Chance, CardEffectType.PayMoney, 15),
+			new Card("You have been elected Chairman of the Board. Pay each player $50", DeckType.Chance, CardEffectType.PayEachPlayer, 50),
 			new Card("General Repairs: $25/house, $100/hotel", DeckType.Chance, CardEffectType.PropertyRepairs, 25, 100)
 		};
 
@@ -545,8 +640,20 @@ public class GameManager
 			new Card("Advance to GO (Collect $200)", DeckType.CommunityChest, CardEffectType.MoveToIndex, 0),
 			new Card("Bank error in your favor. Collect $200", DeckType.CommunityChest, CardEffectType.CollectMoney, 200),
 			new Card("Doctor's fee. Pay $50", DeckType.CommunityChest, CardEffectType.PayMoney, 50),
+			new Card("From sale of stock you get $50", DeckType.CommunityChest, CardEffectType.CollectMoney, 50),
+			new Card("Get Out of Jail Free", DeckType.CommunityChest, CardEffectType.GetOutOfJailFree),
 			new Card("Go directly to Jail", DeckType.CommunityChest, CardEffectType.GoToJail),
-			new Card("Street repairs: $40/house, $115/hotel", DeckType.CommunityChest, CardEffectType.PropertyRepairs, 40, 115)
+			new Card("Collect $50 from every player (Grand Opera Night)", DeckType.CommunityChest, CardEffectType.CollectFromEachPlayer, 50),
+			new Card("Holiday fund matures. Receive $100", DeckType.CommunityChest, CardEffectType.CollectMoney, 100),
+			new Card("Income tax refund. Collect $20", DeckType.CommunityChest, CardEffectType.CollectMoney, 20),
+			new Card("It is your birthday. Collect $10 from every player", DeckType.CommunityChest, CardEffectType.CollectFromEachPlayer, 10),
+			new Card("Life insurance matures. Collect $100", DeckType.CommunityChest, CardEffectType.CollectMoney, 100),
+			new Card("Pay hospital fees of $100", DeckType.CommunityChest, CardEffectType.PayMoney, 100),
+			new Card("Pay school fees of $50", DeckType.CommunityChest, CardEffectType.PayMoney, 50),
+			new Card("Receive $25 consultancy fee", DeckType.CommunityChest, CardEffectType.CollectMoney, 25),
+			new Card("Street repairs: $40/house, $115/hotel", DeckType.CommunityChest, CardEffectType.PropertyRepairs, 40, 115),
+			new Card("You have won second prize in a beauty contest. Collect $10", DeckType.CommunityChest, CardEffectType.CollectMoney, 10),
+			new Card("You inherit $100", DeckType.CommunityChest, CardEffectType.CollectMoney, 100)
 		};
 
 		//shuffle each deck at game start by using a random sort key
@@ -654,6 +761,23 @@ public class GameManager
 				int cost = (totalHouses * card.Value) + (totalHotels * card.SecondaryValue);
 				ChargePlayer(player, cost, creditor: null, reason: "property repairs");
 				if (player.Money >= 0) CompleteActionAndCheckTurn();
+				break;
+
+			case CardEffectType.PayEachPlayer:
+				foreach (var other in Players.Where(p => p != player).ToList())
+				{
+					if (player.Money < 0 || !Players.Contains(player)) break;
+					ChargePlayer(player, card.Value, creditor: other, reason: card.Description);
+				}
+				if (player.Money >= 0 && Players.Contains(player)) CompleteActionAndCheckTurn();
+				break;
+
+			case CardEffectType.CollectFromEachPlayer:
+				foreach (var other in Players.Where(p => p != player).ToList())
+				{
+					ChargePlayer(other, card.Value, creditor: player, reason: card.Description);
+				}
+				if (Players.Contains(player)) CompleteActionAndCheckTurn();
 				break;
 		}
 	}

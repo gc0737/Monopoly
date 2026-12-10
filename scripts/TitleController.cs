@@ -23,6 +23,8 @@ public partial class TitleController : Node2D
 
 	private ENetMultiplayerPeer _peer;
 
+	private bool _changingToGame = false;
+
 	// ==========================================
 	// INITIALIZATION
 	// ==========================================
@@ -163,10 +165,11 @@ public partial class TitleController : Node2D
 
 		ShowStatus(
 			$"Hosting game on port {Port}. " +
-            "Waiting for players... (1/4)"
+			"Waiting for players... (1/4)"
 		);
 
 		GD.Print("HOST GAME SUCCESSFUL!");
+		LoadGameScene();
 	}
 
 	// ==========================================
@@ -266,14 +269,15 @@ public partial class TitleController : Node2D
 	private void OnConnectedToServer()
 	{
 		ShowStatus(
-            "Successfully joined the game!"
-		);
+		"Successfully joined the game!");
 
 		GD.Print("JOIN GAME SUCCESSFUL!");
 
 		GD.Print(
 			$"Player ID: {Multiplayer.GetUniqueId()}"
 		);
+
+		LoadGameScene();
 	}
 
 	// ==========================================
@@ -369,6 +373,25 @@ public partial class TitleController : Node2D
 	// ==========================================
 	// CLEANUP
 	// ==========================================
+	
+	private void LoadGameScene()
+	{
+		_changingToGame = true;
+
+		// Detach signal handlers before changing scenes so stale callbacks don't fire
+		Multiplayer.PeerConnected -= OnPeerConnected;
+		Multiplayer.PeerDisconnected -= OnPeerDisconnected;
+		Multiplayer.ConnectedToServer -= OnConnectedToServer;
+		Multiplayer.ConnectionFailed -= OnConnectionFailed;
+		Multiplayer.ServerDisconnected -= OnServerDisconnected;
+
+		Error result = GetTree().ChangeSceneToFile("res://scenes/game/game.tscn");
+		if (result != Error.Ok)
+		{
+			_changingToGame = false;
+			GD.PushError("Could not load game scene: " + result);
+		}
+	}
 
 	public override void _ExitTree()
 	{
@@ -391,6 +414,9 @@ public partial class TitleController : Node2D
 		if (DisconnectButton != null)
 			DisconnectButton.Pressed -= DisconnectGame;
 
-		CloseConnection();
+		if (!_changingToGame)
+		{
+			CloseConnection();
+		}
 	}
 }

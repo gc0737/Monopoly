@@ -2,6 +2,20 @@ using Godot;
 
 public partial class TitleController : Node2D
 {
+	[Export] public LineEdit PlayerNameInput;
+
+	public static string SelectedPlayerName = "";
+	public static int SelectedTokenIndex = -1;
+
+	private TextureButton[] _tokenButtons;
+
+	private readonly string[] _tokenNames =
+	{
+	"Wheelbarrow",
+	"Iron",
+	"Thimble",
+	"Top Hat"
+};
 	// ==========================================
 	// NETWORK SETTINGS
 	// ==========================================
@@ -31,6 +45,7 @@ public partial class TitleController : Node2D
 
 	public override void _Ready()
 	{
+		SetupTokenSelection();
 		GD.Print("TitleController is running!");
 
 		_startButton = FindMenuButton("start");
@@ -110,7 +125,7 @@ public partial class TitleController : Node2D
 		if (_peer != null)
 		{
 			ShowStatus(
-                "Disconnect before starting single player."
+				"Disconnect before starting single player."
 			);
 			return;
 		}
@@ -118,7 +133,7 @@ public partial class TitleController : Node2D
 		GD.Print("START BUTTON PRESSED!");
 
 		Error result = GetTree().ChangeSceneToFile(
-            "res://scenes/game/game.tscn"
+			"res://scenes/game/game.tscn"
 		);
 
 		if (result != Error.Ok)
@@ -137,6 +152,7 @@ public partial class TitleController : Node2D
 	{
 		if (_peer != null)
 			return;
+		if (!ValidatePlayerSelection()) return;
 
 		GD.Print("HOST BUTTON PRESSED!");
 
@@ -180,6 +196,7 @@ public partial class TitleController : Node2D
 	{
 		if (_peer != null)
 			return;
+		if (!ValidatePlayerSelection()) return;
 
 		GD.Print("JOIN BUTTON PRESSED!");
 
@@ -289,7 +306,7 @@ public partial class TitleController : Node2D
 		DisconnectGame();
 
 		ShowStatus(
-            "Connection failed. Check the host IP address."
+			"Connection failed. Check the host IP address."
 		);
 	}
 
@@ -302,7 +319,7 @@ public partial class TitleController : Node2D
 		DisconnectGame();
 
 		ShowStatus(
-            "The host disconnected."
+			"The host disconnected."
 		);
 	}
 
@@ -373,7 +390,7 @@ public partial class TitleController : Node2D
 	// ==========================================
 	// CLEANUP
 	// ==========================================
-	
+
 	private void LoadGameScene()
 	{
 		_changingToGame = true;
@@ -418,5 +435,85 @@ public partial class TitleController : Node2D
 		{
 			CloseConnection();
 		}
+	}
+	private void SetupTokenSelection()
+	{
+		SelectedTokenIndex = -1;
+
+		_tokenButtons = new TextureButton[]
+		{
+		FindChild("token_1_btn", true, false) as TextureButton,
+		FindChild("token_2_btn", true, false) as TextureButton,
+		FindChild("token_3_btn", true, false) as TextureButton,
+		FindChild("token_4_btn", true, false) as TextureButton
+		};
+
+		for (int i = 0; i < _tokenButtons.Length; i++)
+		{
+			int index = i;
+
+			if (_tokenButtons[i] != null)
+			{
+				_tokenButtons[i].Modulate = Colors.White;
+				_tokenButtons[i].Pressed += () => SelectToken(index);
+			}
+			else
+			{
+				GD.PushWarning($"Token button {i + 1} not found.");
+			}
+		}
+
+		if (PlayerNameInput != null)
+		{
+			SelectedPlayerName = PlayerNameInput.Text.Trim();
+
+			PlayerNameInput.TextChanged += text =>
+			{
+				SelectedPlayerName = text.Trim();
+			};
+		}
+	}
+
+	private void SelectToken(int index)
+	{
+		SelectedTokenIndex = index;
+
+		for (int i = 0; i < _tokenButtons.Length; i++)
+		{
+			if (_tokenButtons[i] != null)
+			{
+				_tokenButtons[i].Modulate =
+					i == index ? Colors.Gold : Colors.White;
+			}
+		}
+
+		GD.Print($"Selected token: {_tokenNames[index]}");
+	}
+	private bool ValidatePlayerSelection()
+	{
+		if (PlayerNameInput == null)
+		{
+			ShowStatus("Player name input is not assigned.");
+			return false;
+		}
+
+		SelectedPlayerName = PlayerNameInput.Text.Trim();
+
+		if (string.IsNullOrWhiteSpace(SelectedPlayerName))
+		{
+			ShowStatus("Please enter your name.");
+			return false;
+		}
+
+		if (SelectedTokenIndex < 0 || SelectedTokenIndex > 3)
+		{
+			ShowStatus("Please select a token.");
+			return false;
+		}
+
+		GD.Print($"Player Name: {SelectedPlayerName}");
+		GD.Print($"Selected Token: {_tokenNames[SelectedTokenIndex]}");
+
+		return true;
 	}
 }

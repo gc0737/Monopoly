@@ -5,6 +5,7 @@
 [ext_resource type="PackedScene" uid="uid://doow0nxh6rwvt" path="res://scenes/objects/tokens/token_2_btn.tscn" id="2_soo7c"]
 [ext_resource type="PackedScene" uid="uid://bv1yw1hds2dgh" path="res://scenes/objects/buttons/start.tscn" id="3_d6f7d"]
 [ext_resource type="PackedScene" uid="uid://cql82hd16rev0" path="res://scenes/objects/tokens/token_3_btn.tscn" id="3_w85p6"]
+[ext_resource type="ButtonGroup" uid="uid://chtxqvwdp5rg2" path="res://token_selection.tres" id="4_8qrq8"]
 [ext_resource type="PackedScene" uid="uid://cj6cs6j6b5h2q" path="res://scenes/objects/tokens/token_4_btn.tscn" id="4_d6f7d"]
 [ext_resource type="PackedScene" uid="uid://cfqmh83575wan" path="res://scenes/objects/tokens/token_1_btn.tscn" id="5_nr0a8"]
 [ext_resource type="PackedScene" uid="uid://brqsqv3movyph" path="res://scenes/objects/logo.tscn" id="6_a3fna"]
@@ -13,8 +14,15 @@
 [ext_resource type="FontFile" uid="uid://747xwjrgdtkv" path="res://assets/text/MONOPOLY_INLINE.ttf" id="10_nr0a8"]
 [ext_resource type="FontFile" uid="uid://dwv8mswev2w80" path="res://assets/text/Manbow Solid.otf" id="11_a3fna"]
 
-[node name="Title" type="Node2D" unique_id=1072375837 node_paths=PackedStringArray("IPAddress", "ConnectionStatus")]
+[sub_resource type="ButtonGroup" id="ButtonGroup_a6yrf"]
+
+[sub_resource type="ButtonGroup" id="ButtonGroup_n7sne"]
+
+[sub_resource type="ButtonGroup" id="ButtonGroup_j4fx3"]
+
+[node name="Title" type="Node2D" unique_id=1072375837 node_paths=PackedStringArray("PlayerNameInput", "IPAddress", "ConnectionStatus")]
 script = ExtResource("1_yms6h")
+PlayerNameInput = NodePath("MultiplayerControl/PlayerNameInput")
 IPAddress = NodePath("MultiplayerControl/IPAddress")
 ConnectionStatus = NodePath("Hosting")
 
@@ -27,24 +35,32 @@ offset_left = -576.0
 offset_top = -120.0
 offset_right = -276.0
 offset_bottom = 180.0
+toggle_mode = true
+button_group = ExtResource("4_8qrq8")
 
 [node name="token_2_btn" parent="title" unique_id=1771841264 instance=ExtResource("2_soo7c")]
 offset_left = -280.0
 offset_top = -152.0
 offset_right = 20.0
 offset_bottom = 148.0
+toggle_mode = true
+button_group = SubResource("ButtonGroup_a6yrf")
 
 [node name="token_3_btn" parent="title" unique_id=1974798281 instance=ExtResource("3_w85p6")]
 offset_left = 24.0
 offset_top = -152.0
 offset_right = 324.0
 offset_bottom = 148.0
+toggle_mode = true
+button_group = SubResource("ButtonGroup_n7sne")
 
 [node name="token_4_btn" parent="title" unique_id=562894976 instance=ExtResource("4_d6f7d")]
 offset_left = 296.0
 offset_top = -128.0
 offset_right = 596.0
 offset_bottom = 172.0
+toggle_mode = true
+button_group = SubResource("ButtonGroup_j4fx3")
 
 [node name="logo" parent="title" unique_id=1802331622 instance=ExtResource("6_a3fna")]
 position = Vector2(0, -232)
@@ -76,7 +92,7 @@ offset_top = 560.0
 offset_right = 760.0
 offset_bottom = 624.0
 
-[node name="LineEdit" type="LineEdit" parent="MultiplayerControl" unique_id=229999642]
+[node name="PlayerNameInput" type="LineEdit" parent="MultiplayerControl" unique_id=229999642]
 layout_mode = 0
 offset_left = 424.0
 offset_top = 496.0
@@ -131,5 +147,9 @@ theme_override_colors/font_color = Color(0.8137358, 0.6961102, 0.5993234, 1)
 theme_override_fonts/font = ExtResource("11_a3fna")
 theme_override_font_sizes/font_size = 100
 text = "Game Joined!"
+
+[node name="PlayerSetup" type="VBoxContainer" parent="." unique_id=800863523]
+offset_right = 40.0
+offset_bottom = 40.0
 
 [connection signal="pressed" from="MultiplayerControl/start" to="." method="_on_start_pressed"]

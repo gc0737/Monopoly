@@ -23,7 +23,39 @@
 [ext_resource type="Script" uid="uid://cwhh2fygyd88e" path="res://scripts/BoardController.cs" id="20_pg2xm"]
 [ext_resource type="Script" uid="uid://bixnkegqt47ne" path="res://scripts/ChancePopUp.cs" id="22_1iff4"]
 [ext_resource type="PackedScene" uid="uid://bxpq8vr3ygivu" path="res://scenes/objects/dice_roll_screen.tscn" id="22_8b66f"]
+[ext_resource type="Texture2D" uid="uid://dgwdxwwojlwp8" path="res://assets/cards/chance cards/cards/advance_to_boardwalk.png" id="22_vbi6r"]
+[ext_resource type="Texture2D" uid="uid://cwe7qouiqjys3" path="res://assets/cards/chance cards/cards/advance_to_go.png" id="23_twah4"]
 [ext_resource type="Script" uid="uid://btywekgi6eq5k" path="res://scripts/GameController.cs" id="24_1iff4"]
+[ext_resource type="Texture2D" uid="uid://f0itv8mq52th" path="res://assets/cards/chance cards/cards/advance_to_illinois_ave.png" id="24_qn4tv"]
+[ext_resource type="Texture2D" uid="uid://cenptjyj0yo38" path="res://assets/cards/chance cards/cards/back_three_spaces.png" id="25_e3lpd"]
+[ext_resource type="Texture2D" uid="uid://diul0ti6lax4p" path="res://assets/cards/chance cards/cards/bank_pays_you.png" id="26_au6n5"]
+[ext_resource type="Texture2D" uid="uid://bpawtmqncu04j" path="res://assets/cards/chance cards/cards/bulding_and_loan_matures.png" id="27_tcm0m"]
+[ext_resource type="Texture2D" uid="uid://df1m1t1h0xcrm" path="res://assets/cards/chance cards/cards/general_repairs.png" id="28_yy23q"]
+[ext_resource type="Texture2D" uid="uid://cmsdy6resp0vu" path="res://assets/cards/chance cards/cards/get_out_of_jail.png" id="29_0bk81"]
+[ext_resource type="Texture2D" uid="uid://c144nmelkxl4w" path="res://assets/cards/chance cards/cards/jail.png" id="30_q8d8h"]
+[ext_resource type="Texture2D" uid="uid://bt2hpo61mvrpo" path="res://assets/cards/chance cards/cards/nearest_railroad2.png" id="31_6o42e"]
+[ext_resource type="Texture2D" uid="uid://btbmfwmvajcfo" path="res://assets/cards/chance cards/cards/nearest_utility.png" id="32_rnb85"]
+[ext_resource type="Texture2D" uid="uid://5sciko5sxm23" path="res://assets/cards/chance cards/cards/pay_each_player_50.png" id="33_7dxef"]
+[ext_resource type="Texture2D" uid="uid://cnr34w5sh1p6a" path="res://assets/cards/chance cards/cards/poor_tax.png" id="34_1s0gc"]
+[ext_resource type="Texture2D" uid="uid://dkp6rfuykbosl" path="res://assets/cards/chance cards/cards/railroad_buy_or_pay.png" id="35_84b8o"]
+[ext_resource type="Texture2D" uid="uid://cpeioynbw7qgt" path="res://assets/cards/chance cards/cards/reading_railroad_pass_go.png" id="36_g2bdr"]
+[ext_resource type="Texture2D" uid="uid://dpwwmo46gcu0h" path="res://assets/cards/chance cards/cards/st_charles_place.png" id="37_864w3"]
+[ext_resource type="Texture2D" uid="uid://cymb4jg2lkqvy" path="res://assets/cards/community cards/cards/advance_to_go.png" id="38_5dkr6"]
+[ext_resource type="Texture2D" uid="uid://0jbwtvj52v46" path="res://assets/cards/community cards/cards/bank_error.png" id="39_bjk8q"]
+[ext_resource type="Texture2D" uid="uid://cmshpy8lqh4et" path="res://assets/cards/community cards/cards/beauty_contest_10.png" id="40_bf22m"]
+[ext_resource type="Texture2D" uid="uid://bf17ayodfutpt" path="res://assets/cards/community cards/cards/doctor_fee.png" id="41_tcv87"]
+[ext_resource type="Texture2D" uid="uid://bulj0copyc2se" path="res://assets/cards/community cards/cards/get_out_of_jail.png" id="42_3f8qr"]
+[ext_resource type="Texture2D" uid="uid://b7rn0teuxnbeb" path="res://assets/cards/community cards/cards/go_to_jail.png" id="43_gsju6"]
+[ext_resource type="Texture2D" uid="uid://dnrm46lh4hofa" path="res://assets/cards/community cards/cards/grand_opera.png" id="44_yegcf"]
+[ext_resource type="Texture2D" uid="uid://cy2op1io8mdmy" path="res://assets/cards/community cards/cards/life_insurance.png" id="45_0lksv"]
+[ext_resource type="Texture2D" uid="uid://jj8ndarc3kue" path="res://assets/cards/community cards/cards/pay_hospital_bill.png" id="46_hqxe5"]
+[ext_resource type="Texture2D" uid="uid://1tbo0e886qat" path="res://assets/cards/community cards/cards/recieve_for_services_25.png" id="47_472nx"]
+[ext_resource type="Texture2D" uid="uid://c7y2hktxj0ce1" path="res://assets/cards/community cards/cards/sale_of_stock2.png" id="48_84k7a"]
+[ext_resource type="Texture2D" uid="uid://cln4n376x50jt" path="res://assets/cards/community cards/cards/sale_of_stock.png" id="49_shuhp"]
+[ext_resource type="Texture2D" uid="uid://8d0700jx1eff" path="res://assets/cards/community cards/cards/street_repairs.png" id="50_ev1tq"]
+[ext_resource type="Texture2D" uid="uid://b7y6pllo6mvdv" path="res://assets/cards/community cards/cards/tax_refund.png" id="51_17607"]
+[ext_resource type="Texture2D" uid="uid://tnjmh3p8uldw" path="res://assets/cards/community cards/cards/xmas_fund.png" id="52_al1mh"]
+[ext_resource type="Texture2D" uid="uid://basp1t57col5f" path="res://assets/cards/community cards/cards/you_inherit.png" id="53_qtnwx"]
 
 [node name="Game" type="Node2D" unique_id=2078789937]
 
@@ -1247,6 +1279,8 @@ BottomRight = NodePath("../BoardCorners/BottomRight")
 Tokens = [NodePath("../Tokens/token_1"), NodePath("../Tokens/token_2"), NodePath("../Tokens/token_3"), NodePath("../Tokens/token_4")]
 DiceOne = NodePath("../Dice")
 DiceTwo = NodePath("../Dice2")
+ChanceCardTextures = Array[Texture2D]([ExtResource("22_vbi6r"), ExtResource("23_twah4"), ExtResource("24_qn4tv"), ExtResource("25_e3lpd"), ExtResource("26_au6n5"), ExtResource("27_tcm0m"), ExtResource("28_yy23q"), ExtResource("29_0bk81"), ExtResource("30_q8d8h"), ExtResource("31_6o42e"), ExtResource("32_rnb85"), ExtResource("33_7dxef"), ExtResource("34_1s0gc"), ExtResource("35_84b8o"), ExtResource("36_g2bdr"), ExtResource("37_864w3")])
+CommunityCardTextures = Array[Texture2D]([ExtResource("22_vbi6r"), ExtResource("23_twah4"), ExtResource("24_qn4tv"), ExtResource("25_e3lpd"), ExtResource("26_au6n5"), ExtResource("27_tcm0m"), ExtResource("28_yy23q"), ExtResource("29_0bk81"), ExtResource("30_q8d8h"), ExtResource("31_6o42e"), ExtResource("32_rnb85"), ExtResource("33_7dxef"), ExtResource("34_1s0gc"), ExtResource("35_84b8o"), ExtResource("36_g2bdr"), ExtResource("37_864w3"), ExtResource("38_5dkr6"), ExtResource("39_bjk8q"), ExtResource("40_bf22m"), ExtResource("41_tcv87"), ExtResource("42_3f8qr"), ExtResource("43_gsju6"), ExtResource("44_yegcf"), ExtResource("45_0lksv"), ExtResource("46_hqxe5"), ExtResource("47_472nx"), ExtResource("48_84k7a"), ExtResource("49_shuhp"), ExtResource("50_ev1tq"), ExtResource("51_17607"), ExtResource("52_al1mh"), ExtResource("53_qtnwx")])
 
 [node name="ChancePopup" type="AcceptDialog" parent="." unique_id=779367484]
 oversampling_override = 1.0

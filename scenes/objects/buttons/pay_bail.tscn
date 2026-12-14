@@ -1,0 +1,69 @@
+[gd_scene format=3 uid="uid://b8ou2i4yvxsay"]
+
+[ext_resource type="FontFile" uid="uid://747xwjrgdtkv" path="res://assets/text/MONOPOLY_INLINE.ttf" id="1_nwe1p"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_7ehlg"]
+bg_color = Color(0.27882627, 0.25709864, 0.21481311, 1)
+border_width_left = 4
+border_width_top = 4
+border_width_right = 4
+border_width_bottom = 4
+border_color = Color(0.6040371, 0.54364526, 0.5112206, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_r3v42"]
+bg_color = Color(0.3372549, 0.1764706, 0.019607844, 1)
+border_width_left = 4
+border_width_top = 4
+border_width_right = 4
+border_width_bottom = 4
+border_color = Color(0.87058824, 0.74509805, 0.6509804, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ibjym"]
+bg_color = Color(0.26095715, 0.13226852, 0.010178691, 1)
+border_width_left = 4
+border_width_top = 4
+border_width_right = 4
+border_width_bottom = 4
+border_color = Color(0.8704025, 0.74386847, 0.6495396, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_jrdhs"]
+bg_color = Color(0.4715039, 0.25564748, 0.039544128, 1)
+border_width_left = 4
+border_width_top = 4
+border_width_right = 4
+border_width_bottom = 4
+border_color = Color(0.87058824, 0.74509805, 0.6509804, 1)
+border_blend = true
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="Theme" id="Theme_abi3o"]
+default_font = ExtResource("1_nwe1p")
+Button/styles/disabled = SubResource("StyleBoxFlat_7ehlg")
+Button/styles/hover = SubResource("StyleBoxFlat_r3v42")
+Button/styles/normal = SubResource("StyleBoxFlat_ibjym")
+Button/styles/pressed = SubResource("StyleBoxFlat_jrdhs")
+Label/styles/focus = null
+Label/styles/normal = SubResource("StyleBoxFlat_ibjym")
+
+[node name="pay_bail" type="Button" unique_id=858086788]
+offset_right = 240.0
+offset_bottom = 64.0
+theme = SubResource("Theme_abi3o")
+theme_override_colors/font_color = Color(0.8205721, 0.82603014, 0.8409721, 1)
+theme_override_font_sizes/font_size = 50
+text = "Pay Bail"

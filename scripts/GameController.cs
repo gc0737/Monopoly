@@ -55,6 +55,16 @@ public partial class GameController : Node
 
 	public override void _Ready()
 	{
+		if (Multiplayer.MultiplayerPeer is ENetMultiplayerPeer peer)
+		{
+			GD.Print($"MULTIPLAYER STATUS: {peer.GetConnectionStatus()}");
+			GD.Print($"PLAYER ID: {Multiplayer.GetUniqueId()}");
+			GD.Print($"CONNECTED PEERS: {Multiplayer.GetPeers().Length}");
+		}
+		else
+		{
+			GD.Print("OFFLINE GAME");
+		}
 		GD.Print("GameController _Ready reached.");
 		// Allow all sibling/child scene nodes to finish _Ready first.
 		Callable.From(InitializeGame).CallDeferred();
@@ -656,7 +666,7 @@ public partial class GameController : Node
 			_game.OnGameLog -= HandleGameLog;
 			_game.OnPhaseChanged -= HandlePhaseChanged;
 			_game.OnPlayerBankrupt -= HandleBankruptcy;
-		}	
+		}
 		if (GodotObject.IsInstanceValid(_activeRollButton)) _activeRollButton.Pressed -= RequestRoll;
 		if (GodotObject.IsInstanceValid(EndTurnButton)) EndTurnButton.Pressed -= RequestEndTurn;
 		if (GodotObject.IsInstanceValid(BuyPropertyButton)) BuyPropertyButton.Pressed -= BuyProperty;

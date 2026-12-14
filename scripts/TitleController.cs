@@ -1,7 +1,10 @@
 using Godot;
+using System.Collections.Generic;
 
 public partial class TitleController : Node2D
 {
+	public static Dictionary<long, string> PlayerNames = new();
+	public static Dictionary<long, int> PlayerTokens = new();
 	[Export] public LineEdit PlayerNameInput;
 
 	public static string SelectedPlayerName = "";
@@ -124,24 +127,54 @@ public partial class TitleController : Node2D
 	{
 		if (_peer != null)
 		{
-			ShowStatus(
-				"Disconnect before starting single player."
-			);
+			if (!Multiplayer.IsServer())
+			{
+				ShowStatus("Waiting for the host to start.");
+				return;
+			}
+
+			int playerCount = Multiplayer.GetPeers().Length + 1;
+
+			if (playerCount < 2 || PlayerNames.Count != playerCount)
+			{
+				ShowStatus("Waiting for another player to join.");
+				return;
+			}
+
+			GD.Print("STARTING MULTIPLAYER GAME!");
+
+			var playerIds = new List<long>(PlayerNames.Keys);
+			playerIds.Sort();
+
+			long[] ids = playerIds.ToArray();
+			string[] names = new string[ids.Length];
+			int[] tokens = new int[ids.Length];
+
+			for (int i = 0; i < ids.Length; i++)
+			{
+				names[i] = PlayerNames[ids[i]];
+				tokens[i] = PlayerTokens[ids[i]];
+
+				GD.Print($"Lobby player: {names[i]} | Token: {_tokenNames[tokens[i]]}");
+			}
+
+			Error result = Rpc(nameof(StartLobbyGame), ids, names, tokens);
+
+			if (result != Error.Ok)
+			{
+				ShowStatus("Could not start multiplayer: " + result);
+				return;
+			}
+
+			Callable.From(LoadGameScene).CallDeferred();
 			return;
 		}
 
-		GD.Print("START BUTTON PRESSED!");
+		if (!ValidatePlayerSelection()) return;
 
-		Error result = GetTree().ChangeSceneToFile(
-			"res://scenes/game/game.tscn"
-		);
+		GD.Print("STARTING SINGLE PLAYER GAME!");
 
-		if (result != Error.Ok)
-		{
-			GD.PushError(
-				"Could not load game scene: " + result
-			);
-		}
+		Callable.From(LoadGameScene).CallDeferred();
 	}
 
 	// ==========================================
@@ -185,7 +218,15 @@ public partial class TitleController : Node2D
 		);
 
 		GD.Print("HOST GAME SUCCESSFUL!");
-		LoadGameScene();
+		PlayerNames.Clear();
+		PlayerTokens.Clear();
+
+		PlayerNames[Multiplayer.GetUniqueId()] = SelectedPlayerName;
+		PlayerTokens[Multiplayer.GetUniqueId()] = SelectedTokenIndex;
+
+		GD.Print($"Host registered: {SelectedPlayerName}");
+		GD.Print($"Host token: {_tokenNames[SelectedTokenIndex]}");
+		RefreshButtons();
 	}
 
 	// ==========================================
@@ -244,7 +285,7 @@ public partial class TitleController : Node2D
 		GD.Print(
 			$"PLAYER CONNECTED: {playerId}"
 		);
-
+		RefreshButtons();
 		if (Multiplayer.IsServer())
 		{
 			int playerCount =
@@ -263,6 +304,14 @@ public partial class TitleController : Node2D
 
 	private void OnPeerDisconnected(long playerId)
 	{
+		if (Multiplayer.IsServer())
+		{
+			PlayerNames.Remove(playerId);
+			PlayerTokens.Remove(playerId);
+		}
+
+		RefreshButtons();
+
 		GD.Print(
 			$"PLAYER DISCONNECTED: {playerId}"
 		);
@@ -294,7 +343,13 @@ public partial class TitleController : Node2D
 			$"Player ID: {Multiplayer.GetUniqueId()}"
 		);
 
-		LoadGameScene();
+		RefreshButtons();
+		RpcId(
+	1,
+	nameof(RegisterLobbyPlayer),
+	SelectedPlayerName,
+	SelectedTokenIndex
+);
 	}
 
 	// ==========================================
@@ -515,5 +570,108 @@ public partial class TitleController : Node2D
 		GD.Print($"Selected Token: {_tokenNames[SelectedTokenIndex]}");
 
 		return true;
+	}
+	private void RefreshButtons()
+	{
+		BaseButton startButton =
+			FindChild("start", true, false) as BaseButton;
+
+		if (startButton == null)
+			return;
+
+		if (_peer == null)
+		{
+			startButton.Disabled = false;
+			return;
+		}
+
+		int playerCount = Multiplayer.GetPeers().Length + 1;
+
+		startButton.Disabled =
+			!Multiplayer.IsServer() ||
+			playerCount < 2 ||
+			PlayerNames.Count != playerCount;
+	}
+	[Rpc(
+	MultiplayerApi.RpcMode.Authority,
+	CallLocal = false,
+	TransferMode = MultiplayerPeer.TransferModeEnum.Reliable
+)]
+	private void StartLobbyGame(long[] ids, string[] names, int[] tokens)
+	{
+		if (_peer == null) return;
+
+		if (ids.Length != names.Length ||
+			ids.Length != tokens.Length)
+			return;
+
+		PlayerNames.Clear();
+		PlayerTokens.Clear();
+
+		for (int i = 0; i < ids.Length; i++)
+		{
+			PlayerNames[ids[i]] = names[i];
+			PlayerTokens[ids[i]] = tokens[i];
+
+			GD.Print($"Received player: {names[i]} | Token: {_tokenNames[tokens[i]]}");
+		}
+
+		GD.Print("HOST HAS STARTED THE GAME!");
+
+		Callable.From(LoadGameScene).CallDeferred();
+	}
+	
+	[Rpc(
+	MultiplayerApi.RpcMode.AnyPeer,
+	CallLocal = false,
+	TransferMode = MultiplayerPeer.TransferModeEnum.Reliable
+)]
+	private void RegisterLobbyPlayer(string playerName, int tokenIndex)
+	{
+		if (!Multiplayer.IsServer())
+			return;
+
+		long playerId = Multiplayer.GetRemoteSenderId();
+
+		if (string.IsNullOrWhiteSpace(playerName))
+			return;
+
+		if (tokenIndex < 0 || tokenIndex > 3)
+			return;
+
+		if (PlayerTokens.ContainsKey(playerId))
+			return;
+
+		if (PlayerTokens.ContainsValue(tokenIndex))
+		{
+			GD.Print("That token is already taken.");
+
+			RpcId(
+				playerId,
+				nameof(TokenAlreadyTaken)
+			);
+
+			return;
+		}
+
+		PlayerNames[playerId] = playerName.Trim();
+		PlayerTokens[playerId] = tokenIndex;
+
+		GD.Print($"Player registered: {playerName}");
+		GD.Print($"Player ID: {playerId}");
+		GD.Print($"Player token: {_tokenNames[tokenIndex]}");
+		GD.Print($"Total registered players: {PlayerNames.Count}");
+
+		RefreshButtons();
+	}
+	[Rpc(
+	MultiplayerApi.RpcMode.Authority,
+	CallLocal = false,
+	TransferMode = MultiplayerPeer.TransferModeEnum.Reliable
+)]
+	private void TokenAlreadyTaken()
+	{
+		ShowStatus("That token is already taken. Select another token and reconnect.");
+		GD.Print("TOKEN ALREADY TAKEN!");
 	}
 }

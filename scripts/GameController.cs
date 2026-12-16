@@ -32,6 +32,7 @@ public partial class GameController : Node
 	[Export] public Button UseJailCardButton;
 	[Export] public Button RollForDoublesButton;
 	[Export] public Label PendingPropertyLabel;
+	[Export] public TextureRect PropertyCardImage;
 	[Export] public Button AuctionPassButton;
 	[Export] public Button AuctionConfirmButton;
 	[Export] public OptionButton AuctionWinnerSelect;
@@ -127,78 +128,78 @@ public partial class GameController : Node
 	}
 
 	private List<Player> BuildPlayers()
-{
-	var players = new List<Player>();
-
-	// Online multiplayer
-	if (Multiplayer.MultiplayerPeer is ENetMultiplayerPeer &&
-		TitleController.PlayerNames.Count >= 2)
 	{
-		var ids = new List<long>(
-			TitleController.PlayerNames.Keys
-		);
+		var players = new List<Player>();
 
-		ids.Sort();
-
-		for (int i = 0; i < ids.Count; i++)
+		// Online multiplayer
+		if (Multiplayer.MultiplayerPeer is ENetMultiplayerPeer &&
+			TitleController.PlayerNames.Count >= 2)
 		{
-			long id = ids[i];
+			var ids = new List<long>(
+				TitleController.PlayerNames.Keys
+			);
 
+			ids.Sort();
+
+			for (int i = 0; i < ids.Count; i++)
+			{
+				long id = ids[i];
+
+				string playerName =
+					TitleController.PlayerNames[id];
+
+				players.Add(new Player(
+					$"p{i + 1}",
+					playerName,
+					isBot: false
+				));
+
+				GD.Print($"Game player created: {playerName}");
+			}
+
+			return players;
+		}
+
+		// Single-player with AI bots
+		if (SetupMode == GameSetupMode.SinglePlayer)
+		{
 			string playerName =
-				TitleController.PlayerNames[id];
+				TitleController.SelectedPlayerName;
+
+			if (string.IsNullOrWhiteSpace(playerName))
+				playerName = "Player 1";
 
 			players.Add(new Player(
-				$"p{i + 1}",
+				"p1",
 				playerName,
 				isBot: false
 			));
 
-			GD.Print($"Game player created: {playerName}");
+			for (int i = 1; i <= 3; i++)
+			{
+				players.Add(new Player(
+					$"bot{i}",
+					$"Bot {i}",
+					isBot: true
+				));
+			}
+		}
+		else
+		{
+			int count = Math.Clamp(HumanPlayerCount, 2, 4);
+
+			for (int i = 1; i <= count; i++)
+			{
+				players.Add(new Player(
+					$"p{i}",
+					$"Player {i}",
+					isBot: false
+				));
+			}
 		}
 
 		return players;
 	}
-
-	// Single-player with AI bots
-	if (SetupMode == GameSetupMode.SinglePlayer)
-	{
-		string playerName =
-			TitleController.SelectedPlayerName;
-
-		if (string.IsNullOrWhiteSpace(playerName))
-			playerName = "Player 1";
-
-		players.Add(new Player(
-			"p1",
-			playerName,
-			isBot: false
-		));
-
-		for (int i = 1; i <= 3; i++)
-		{
-			players.Add(new Player(
-				$"bot{i}",
-				$"Bot {i}",
-				isBot: true
-			));
-		}
-	}
-	else
-	{
-		int count = Math.Clamp(HumanPlayerCount, 2, 4);
-
-		for (int i = 1; i <= count; i++)
-		{
-			players.Add(new Player(
-				$"p{i}",
-				$"Player {i}",
-				isBot: false
-			));
-		}
-	}
-
-	return players;
-}
 
 	private bool GameActive => _initialized && !_failed && !_exiting &&
 		_game != null && _game.Players.Count > 1;
@@ -227,6 +228,22 @@ public partial class GameController : Node
 	// Do not connect the same button both here and in the Godot Signals tab.
 	public void RequestRoll()
 	{
+		if (Multiplayer.MultiplayerPeer is ENetMultiplayerPeer)
+		{
+			if (!CanHumanAct(TurnPhase.WaitingForRoll) ||
+				!IsNetworkRollOwner(Multiplayer.GetUniqueId()))
+			{
+				GD.Print("Roll ignored: Not your turn.");
+				return;
+			}
+
+			if (Multiplayer.IsServer())
+				HandleNetworkRollRequest(Multiplayer.GetUniqueId());
+			else
+				RpcId(1, nameof(RequestNetworkRoll));
+
+			return;
+		}
 		if (CanHumanAct(TurnPhase.WaitingForRoll))
 		{
 			GD.Print("ROLL REQUEST ACCEPTED");
@@ -237,7 +254,64 @@ public partial class GameController : Node
 			GD.Print($"Roll ignored: initialized={_initialized}, busy={_runningAction}, phase={_game?.CurrentPhase}, bot={IsCurrentPlayerBot}");
 		}
 	}
+	private bool IsNetworkRollOwner(long peerId)
+	{
+		if (!GameActive)
+			return false;
 
+		var peerIds = new List<long>(
+			TitleController.PlayerNames.Keys
+		);
+
+		peerIds.Sort();
+
+		int index = peerIds.IndexOf(peerId);
+
+		return index >= 0 &&
+			_game.CurrentPlayer.Id == $"p{index + 1}";
+	}
+
+	[Rpc(MultiplayerApi.RpcMode.AnyPeer,
+		TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
+	private void RequestNetworkRoll()
+	{
+		if (!Multiplayer.IsServer())
+			return;
+
+		HandleNetworkRollRequest(
+			Multiplayer.GetRemoteSenderId()
+		);
+	}
+
+	private void HandleNetworkRollRequest(long peerId)
+	{
+		if (!Multiplayer.IsServer() ||
+			_runningAction ||
+			!CanHumanAct(TurnPhase.WaitingForRoll) ||
+			!IsNetworkRollOwner(peerId))
+		{
+			return;
+		}
+
+		int die1 = System.Random.Shared.Next(1, 7);
+		int die2 = System.Random.Shared.Next(1, 7);
+
+		Rpc(nameof(ApplyNetworkRoll), die1, die2);
+	}
+
+	[Rpc(MultiplayerApi.RpcMode.Authority,
+		CallLocal = true,
+		TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
+	private void ApplyNetworkRoll(int die1, int die2)
+	{
+		if (!GameActive || _runningAction)
+			return;
+
+		GD.Print($"NETWORK DICE ROLL: {die1} + {die2}");
+
+		_ = RunGameAction(() =>
+			_game.ApplyRollAndMove(die1, die2));
+	}
 	public void RequestEndTurn()
 	{
 		if (CanHumanAct(TurnPhase.TurnComplete))
@@ -398,7 +472,17 @@ public partial class GameController : Node
 			JailChoiceModal.Visible = human && phase == TurnPhase.AwaitingJailChoice;
 		if (AuctionModal != null)
 			AuctionModal.Visible = human && phase == TurnPhase.AwaitingAuction;
+		if (human &&
+	phase == TurnPhase.AwaitingPropertyDecision &&
+	BuyPropertyModal is Control modal)
+		{
+			modal.Size = new Vector2(360, 500);
 
+			modal.Position =
+				(modal.GetViewportRect().Size - modal.Size) / 2;
+
+			modal.ZIndex = 100;
+		}
 		bool propertyChoice = human && phase == TurnPhase.AwaitingPropertyDecision;
 		bool jailChoice = human && phase == TurnPhase.AwaitingJailChoice;
 		bool auctionChoice = human && phase == TurnPhase.AwaitingAuction;

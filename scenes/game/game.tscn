@@ -1372,7 +1372,7 @@ offset_top = 16.0
 offset_right = -211.0
 offset_bottom = 76.0
 
-[node name="GameController" type="Node2D" parent="." unique_id=541524801 node_paths=PackedStringArray("BoardView", "RollButton", "EndTurnButton", "BuyPropertyModal", "JailChoiceModal", "AuctionModal", "BuyPropertyButton", "DeclinePropertyButton", "PayBailButton", "UseJailCardButton", "RollForDoublesButton", "PendingPropertyLabel", "AuctionPassButton", "AuctionConfirmButton", "AuctionWinnerSelect", "AuctionBidInput", "PropertySelect", "BuildHouseButton", "SellHouseButton", "MortgageButton", "UnmortgageButton", "TradeButton")]
+[node name="GameController" type="Node2D" parent="." unique_id=541524801 node_paths=PackedStringArray("BoardView", "RollButton", "EndTurnButton", "BuyPropertyModal", "JailChoiceModal", "AuctionModal", "BuyPropertyButton", "DeclinePropertyButton", "PayBailButton", "UseJailCardButton", "RollForDoublesButton", "PendingPropertyLabel", "PropertyCardImage", "AuctionPassButton", "AuctionConfirmButton", "AuctionWinnerSelect", "AuctionBidInput", "PropertySelect", "BuildHouseButton", "SellHouseButton", "MortgageButton", "UnmortgageButton", "TradeButton")]
 script = ExtResource("24_1iff4")
 BoardView = NodePath("../BoardController")
 RollButton = NodePath("../Buttons/RollButton")
@@ -1386,6 +1386,7 @@ PayBailButton = NodePath("../Buttons/pay_bail")
 UseJailCardButton = NodePath("../Buttons/use_jail_card")
 RollForDoublesButton = NodePath("../Buttons/roll_for_doubles")
 PendingPropertyLabel = NodePath("../GameUI/BuyPropertyModal/VBoxContainer/PendingPropertyLabel")
+PropertyCardImage = NodePath("../GameUI/BuyPropertyModal/VBoxContainer/PropertyCardImage")
 AuctionPassButton = NodePath("../Buttons/Pass")
 AuctionConfirmButton = NodePath("../Buttons/confirm")
 AuctionWinnerSelect = NodePath("../AuctionModal/AuctionWinnerSelect")
@@ -1440,6 +1441,12 @@ layout_mode = 2
 [node name="PendingPropertyLabel" type="Label" parent="GameUI/BuyPropertyModal/VBoxContainer" unique_id=1545014937]
 layout_mode = 2
 text = "Would you like to purchase this property?"
+
+[node name="PropertyCardImage" type="TextureRect" parent="GameUI/BuyPropertyModal/VBoxContainer" unique_id=158840310]
+custom_minimum_size = Vector2(0, 260)
+layout_mode = 2
+expand_mode = 1
+stretch_mode = 5
 
 [node name="decline" parent="GameUI/BuyPropertyModal/VBoxContainer" unique_id=1425826909 instance=ExtResource("25_gsju6")]
 layout_mode = 2

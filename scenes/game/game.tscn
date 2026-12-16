@@ -1205,12 +1205,6 @@ offset_top = 468.0
 offset_right = 263.0
 offset_bottom = 532.0
 
-[node name="Buy" parent="Buttons" unique_id=1066680588 instance=ExtResource("11_uyinl")]
-offset_left = 18.0
-offset_top = 324.0
-offset_right = 258.0
-offset_bottom = 388.0
-
 [node name="Hotels" parent="Buttons" unique_id=1555533549 instance=ExtResource("8_2a8rs")]
 offset_left = 992.0
 offset_right = 1295.0
@@ -1299,12 +1293,6 @@ offset_top = 728.0
 offset_right = -168.0
 offset_bottom = 792.0
 
-[node name="decline" parent="Buttons" unique_id=1425826909 instance=ExtResource("25_gsju6")]
-offset_left = -408.0
-offset_top = 800.0
-offset_right = -168.0
-offset_bottom = 864.0
-
 [node name="Tokens" type="Node" parent="." unique_id=668043844]
 
 [node name="token_1" parent="Tokens" unique_id=1983334311 instance=ExtResource("3_lfrn8")]
@@ -1389,11 +1377,11 @@ script = ExtResource("24_1iff4")
 BoardView = NodePath("../BoardController")
 RollButton = NodePath("../Buttons/RollButton")
 EndTurnButton = NodePath("../Buttons/EndTurnButton")
-BuyPropertyModal = NodePath("../BuyPropertyModal")
+BuyPropertyModal = NodePath("../GameUI/BuyPropertyModal")
 JailChoiceModal = NodePath("../JailChoiceModal")
 AuctionModal = NodePath("../AuctionModal")
-BuyPropertyButton = NodePath("../Buttons/Buy")
-DeclinePropertyButton = NodePath("../Buttons/decline")
+BuyPropertyButton = NodePath("../GameUI/BuyPropertyModal/VBoxContainer/Buy")
+DeclinePropertyButton = NodePath("../GameUI/BuyPropertyModal/VBoxContainer/decline")
 PayBailButton = NodePath("../Buttons/pay_bail")
 UseJailCardButton = NodePath("../Buttons/use_jail_card")
 RollForDoublesButton = NodePath("../Buttons/roll_for_doubles")
@@ -1452,6 +1440,12 @@ layout_mode = 2
 [node name="PendingPropertyLabel" type="Label" parent="GameUI/BuyPropertyModal/VBoxContainer" unique_id=1545014937]
 layout_mode = 2
 text = "Would you like to purchase this property?"
+
+[node name="decline" parent="GameUI/BuyPropertyModal/VBoxContainer" unique_id=1425826909 instance=ExtResource("25_gsju6")]
+layout_mode = 2
+
+[node name="Buy" parent="GameUI/BuyPropertyModal/VBoxContainer" unique_id=1066680588 instance=ExtResource("11_uyinl")]
+layout_mode = 2
 
 [node name="HBoxContainer" type="HBoxContainer" parent="." unique_id=1280421538]
 offset_right = 40.0

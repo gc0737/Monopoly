@@ -49,7 +49,8 @@ public partial class BoardController : Node2D
 		if (RollButton != null) RollButton.Disabled = true;
 		if (ChancePopup != null) ChancePopup.Hide();
 	}
-
+	private bool _singlePlayerTokenConfigured = false;
+	private bool _multiplayerTokensConfigured = false;
 	public bool InitializePlayers(IReadOnlyList<Player> players)
 	{
 		_useExactMarkers = BoardSpaceMarkers.Count == TotalSpaces;
@@ -76,6 +77,72 @@ public partial class BoardController : Node2D
 				GD.PushError($"Token slot {i} is not assigned.");
 				return false;
 			}
+		}
+		if (!_singlePlayerTokenConfigured &&
+	Multiplayer.MultiplayerPeer is not ENetMultiplayerPeer)
+		{
+			int selectedIndex = TitleController.SelectedTokenIndex;
+
+			if (selectedIndex >= 0 && selectedIndex < Tokens.Count)
+			{
+				var defaultToken = Tokens[0];
+				Tokens[0] = Tokens[selectedIndex];
+				Tokens[selectedIndex] = defaultToken;
+
+				_singlePlayerTokenConfigured = true;
+			}
+		}
+		if (!_multiplayerTokensConfigured &&
+	Multiplayer.MultiplayerPeer is ENetMultiplayerPeer)
+		{
+			var peerIds = new List<long>(
+				TitleController.PlayerNames.Keys
+			);
+
+			peerIds.Sort();
+
+			if (peerIds.Count != players.Count)
+			{
+				GD.PushError("Multiplayer player count mismatch.");
+				return false;
+			}
+
+			var tokenOrder = new List<int>();
+
+			foreach (long peerId in peerIds)
+			{
+				if (!TitleController.PlayerTokens.TryGetValue(
+						peerId, out int tokenIndex) ||
+					tokenIndex < 0 ||
+					tokenIndex >= Tokens.Count ||
+					tokenOrder.Contains(tokenIndex) ||
+					Tokens[tokenIndex] == null)
+				{
+					GD.PushError("Invalid multiplayer token selection.");
+					return false;
+				}
+
+				tokenOrder.Add(tokenIndex);
+
+				GD.Print($"TOKEN ASSIGNMENT: " +
+					$"{TitleController.PlayerNames[peerId]} " +
+					$"-> Token {tokenIndex}");
+			}
+
+			for (int i = 0; i < Tokens.Count; i++)
+			{
+				if (!tokenOrder.Contains(i))
+					tokenOrder.Add(i);
+			}
+
+			var originalTokens = Tokens.Duplicate();
+
+			for (int i = 0; i < Tokens.Count; i++)
+			{
+				Tokens[i] = originalTokens[tokenOrder[i]];
+			}
+
+			_multiplayerTokensConfigured = true;
 		}
 		_slots.Clear();
 		_visualPositions.Clear();

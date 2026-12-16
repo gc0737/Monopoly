@@ -447,7 +447,91 @@ public partial class GameController : Node
 		// During a rules action this event may fire before animations finish.
 		if (!_runningAction) RefreshTurnUI();
 	}
+	private void RefreshPropertyCard(bool propertyChoice)
+	{
+		if (PropertyCardImage == null)
+			return;
 
+		if (!propertyChoice || _game.PendingProperty == null)
+		{
+			PropertyCardImage.Texture = null;
+			PropertyCardImage.Hide();
+			return;
+		}
+
+		string propertyName = _game.PendingProperty.Name;
+
+		string key = propertyName.ToLowerInvariant()
+			.Replace("avenue", "ave")
+			.Replace("railroad", "rr")
+			.Replace("&", "and")
+			.Replace(".", "")
+			.Replace(" ", "")
+			.Replace("_", "");
+
+		string file = key switch
+		{
+			"boardwalk" => "dark blue/boardwalk.png",
+			"parkplace" => "dark blue/park_place.png",
+
+			"northcarolinaave" or "nocarolinaave" =>
+				"green/no_carolina_ave.png",
+			"pacificave" or "pacficave" =>
+				"green/pacfic_ave.png",
+			"pennsylvaniaave" =>
+				"green/pennsylvania_ave.png",
+
+			"connecticutave" => "light blue/Connecticut_Ave.png",
+			"orientalave" => "light blue/Oriental_ave.png",
+			"vermontave" => "light blue/Vermont_ave.png",
+
+			"newyorkave" => "orange/new_york_ave.png",
+			"stjamesplace" or "saintjamesplace" =>
+				"orange/st_james_place.png",
+			"tennesseeave" => "orange/tennessee_ave.png",
+
+			"bandorr" or "borr" =>
+				"railroad/b_&_o_railroad.png",
+			"pennsylvaniarr" =>
+				"railroad/pennsylvania_r_r.png",
+			"readingrr" =>
+				"railroad/reading_railroad.png",
+			"shortlinerr" or "shortline" =>
+				"railroad/short_line_r_r.png",
+
+			"illinoisave" => "red/illinois_ave.png",
+			"indianaave" => "red/indiana_ave.png",
+			"kentuckyave" => "red/kentucky_ave.png",
+
+			"electriccompany" =>
+				"utilities/electric_company.png",
+			"waterworks" =>
+				"utilities/water_works.png",
+
+			"atlanticave" => "yellow/atlantic_ave.png",
+			"marvingardens" => "yellow/marvin_gardens.png",
+			"ventnorave" or "ventorave" =>
+				"yellow/ventor_ave.png",
+
+			_ => ""
+		};
+
+		string path = "res://assets/cards/property cards/" + file;
+
+		if (string.IsNullOrEmpty(file) || !ResourceLoader.Exists(path))
+		{
+			PropertyCardImage.Texture = null;
+			PropertyCardImage.Hide();
+
+			GD.Print($"No property card found for: {propertyName}");
+			return;
+		}
+
+		PropertyCardImage.Texture = GD.Load<Texture2D>(path);
+		PropertyCardImage.Show();
+
+		GD.Print($"Property card loaded: {propertyName}");
+	}
 	private void RefreshTurnUI()
 	{
 		if (!_initialized || _exiting) return;
@@ -473,8 +557,19 @@ public partial class GameController : Node
 		if (AuctionModal != null)
 			AuctionModal.Visible = human && phase == TurnPhase.AwaitingAuction;
 		if (human &&
-	phase == TurnPhase.AwaitingPropertyDecision &&
-	BuyPropertyModal is Control modal)
+			phase == TurnPhase.AwaitingAuction &&
+			AuctionModal is Control auctionModal)
+		{
+			auctionModal.Size = new Vector2(360, 340);
+
+			auctionModal.Position =
+				(auctionModal.GetViewportRect().Size - auctionModal.Size) / 2;
+
+			auctionModal.ZIndex = 100;
+		}
+		if (human &&
+			phase == TurnPhase.AwaitingPropertyDecision &&
+			BuyPropertyModal is Control modal)
 		{
 			modal.Size = new Vector2(360, 500);
 
@@ -484,6 +579,7 @@ public partial class GameController : Node
 			modal.ZIndex = 100;
 		}
 		bool propertyChoice = human && phase == TurnPhase.AwaitingPropertyDecision;
+		RefreshPropertyCard(propertyChoice);
 		bool jailChoice = human && phase == TurnPhase.AwaitingJailChoice;
 		bool auctionChoice = human && phase == TurnPhase.AwaitingAuction;
 		if (BuyPropertyButton != null) BuyPropertyButton.Disabled = !propertyChoice ||

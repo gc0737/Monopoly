@@ -128,76 +128,76 @@ public partial class GameController : Node
 
 	private List<Player> BuildPlayers()
 {
-    var players = new List<Player>();
+	var players = new List<Player>();
 
-    // Online multiplayer
-    if (Multiplayer.MultiplayerPeer is ENetMultiplayerPeer &&
-        TitleController.PlayerNames.Count >= 2)
-    {
-        var ids = new List<long>(
-            TitleController.PlayerNames.Keys
-        );
+	// Online multiplayer
+	if (Multiplayer.MultiplayerPeer is ENetMultiplayerPeer &&
+		TitleController.PlayerNames.Count >= 2)
+	{
+		var ids = new List<long>(
+			TitleController.PlayerNames.Keys
+		);
 
-        ids.Sort();
+		ids.Sort();
 
-        for (int i = 0; i < ids.Count; i++)
-        {
-            long id = ids[i];
+		for (int i = 0; i < ids.Count; i++)
+		{
+			long id = ids[i];
 
-            string playerName =
-                TitleController.PlayerNames[id];
+			string playerName =
+				TitleController.PlayerNames[id];
 
-            players.Add(new Player(
-                $"p{i + 1}",
-                playerName,
-                isBot: false
-            ));
+			players.Add(new Player(
+				$"p{i + 1}",
+				playerName,
+				isBot: false
+			));
 
-            GD.Print($"Game player created: {playerName}");
-        }
+			GD.Print($"Game player created: {playerName}");
+		}
 
-        return players;
-    }
+		return players;
+	}
 
-    // Single-player with AI bots
-    if (SetupMode == GameSetupMode.SinglePlayer)
-    {
-        string playerName =
-            TitleController.SelectedPlayerName;
+	// Single-player with AI bots
+	if (SetupMode == GameSetupMode.SinglePlayer)
+	{
+		string playerName =
+			TitleController.SelectedPlayerName;
 
-        if (string.IsNullOrWhiteSpace(playerName))
-            playerName = "Player 1";
+		if (string.IsNullOrWhiteSpace(playerName))
+			playerName = "Player 1";
 
-        players.Add(new Player(
-            "p1",
-            playerName,
-            isBot: false
-        ));
+		players.Add(new Player(
+			"p1",
+			playerName,
+			isBot: false
+		));
 
-        for (int i = 1; i <= 3; i++)
-        {
-            players.Add(new Player(
-                $"bot{i}",
-                $"Bot {i}",
-                isBot: true
-            ));
-        }
-    }
-    else
-    {
-        int count = Math.Clamp(HumanPlayerCount, 2, 4);
+		for (int i = 1; i <= 3; i++)
+		{
+			players.Add(new Player(
+				$"bot{i}",
+				$"Bot {i}",
+				isBot: true
+			));
+		}
+	}
+	else
+	{
+		int count = Math.Clamp(HumanPlayerCount, 2, 4);
 
-        for (int i = 1; i <= count; i++)
-        {
-            players.Add(new Player(
-                $"p{i}",
-                $"Player {i}",
-                isBot: false
-            ));
-        }
-    }
+		for (int i = 1; i <= count; i++)
+		{
+			players.Add(new Player(
+				$"p{i}",
+				$"Player {i}",
+				isBot: false
+			));
+		}
+	}
 
-    return players;
+	return players;
 }
 
 	private bool GameActive => _initialized && !_failed && !_exiting &&

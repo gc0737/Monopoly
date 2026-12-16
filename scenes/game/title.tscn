@@ -5,7 +5,6 @@
 [ext_resource type="PackedScene" uid="uid://doow0nxh6rwvt" path="res://scenes/objects/tokens/token_2_btn.tscn" id="2_soo7c"]
 [ext_resource type="PackedScene" uid="uid://bv1yw1hds2dgh" path="res://scenes/objects/buttons/start.tscn" id="3_d6f7d"]
 [ext_resource type="PackedScene" uid="uid://cql82hd16rev0" path="res://scenes/objects/tokens/token_3_btn.tscn" id="3_w85p6"]
-[ext_resource type="ButtonGroup" uid="uid://chtxqvwdp5rg2" path="res://token_selection.tres" id="4_8qrq8"]
 [ext_resource type="PackedScene" uid="uid://cj6cs6j6b5h2q" path="res://scenes/objects/tokens/token_4_btn.tscn" id="4_d6f7d"]
 [ext_resource type="PackedScene" uid="uid://cfqmh83575wan" path="res://scenes/objects/tokens/token_1_btn.tscn" id="5_nr0a8"]
 [ext_resource type="PackedScene" uid="uid://brqsqv3movyph" path="res://scenes/objects/logo.tscn" id="6_a3fna"]
@@ -14,11 +13,13 @@
 [ext_resource type="FontFile" uid="uid://747xwjrgdtkv" path="res://assets/text/MONOPOLY_INLINE.ttf" id="10_nr0a8"]
 [ext_resource type="FontFile" uid="uid://dwv8mswev2w80" path="res://assets/text/Manbow Solid.otf" id="11_a3fna"]
 
-[sub_resource type="ButtonGroup" id="ButtonGroup_a6yrf"]
+[sub_resource type="ButtonGroup" id="ButtonGroup_yms6h"]
 
-[sub_resource type="ButtonGroup" id="ButtonGroup_n7sne"]
+[sub_resource type="ButtonGroup" id="ButtonGroup_8qrq8"]
 
-[sub_resource type="ButtonGroup" id="ButtonGroup_j4fx3"]
+[sub_resource type="ButtonGroup" id="ButtonGroup_b5ts0"]
+
+[sub_resource type="ButtonGroup" id="ButtonGroup_4oh2o"]
 
 [node name="Title" type="Node2D" unique_id=1072375837 node_paths=PackedStringArray("PlayerNameInput", "IPAddress", "ConnectionStatus")]
 script = ExtResource("1_yms6h")
@@ -36,7 +37,7 @@ offset_top = -120.0
 offset_right = -276.0
 offset_bottom = 180.0
 toggle_mode = true
-button_group = ExtResource("4_8qrq8")
+button_group = SubResource("ButtonGroup_yms6h")
 
 [node name="token_2_btn" parent="title" unique_id=1771841264 instance=ExtResource("2_soo7c")]
 offset_left = -280.0
@@ -44,7 +45,7 @@ offset_top = -152.0
 offset_right = 20.0
 offset_bottom = 148.0
 toggle_mode = true
-button_group = SubResource("ButtonGroup_a6yrf")
+button_group = SubResource("ButtonGroup_8qrq8")
 
 [node name="token_3_btn" parent="title" unique_id=1974798281 instance=ExtResource("3_w85p6")]
 offset_left = 24.0
@@ -52,7 +53,7 @@ offset_top = -152.0
 offset_right = 324.0
 offset_bottom = 148.0
 toggle_mode = true
-button_group = SubResource("ButtonGroup_n7sne")
+button_group = SubResource("ButtonGroup_b5ts0")
 
 [node name="token_4_btn" parent="title" unique_id=562894976 instance=ExtResource("4_d6f7d")]
 offset_left = 296.0
@@ -60,7 +61,7 @@ offset_top = -128.0
 offset_right = 596.0
 offset_bottom = 172.0
 toggle_mode = true
-button_group = SubResource("ButtonGroup_j4fx3")
+button_group = SubResource("ButtonGroup_4oh2o")
 
 [node name="logo" parent="title" unique_id=1802331622 instance=ExtResource("6_a3fna")]
 position = Vector2(0, -232)

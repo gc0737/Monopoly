@@ -212,8 +212,11 @@ public partial class BoardController : Node2D
 		string safeMessage = message ?? "";
 		StatusLabel.Text = safeMessage;
 		StatusLabel.AutowrapMode = TextServer.AutowrapMode.WordSmart;
+		StatusLabel.ClipContents = true;
 
-		int fontSize = safeMessage.Length > 45 ? 18 : 24;
+		int fontSize = safeMessage.Length > 60 ? 11
+			: safeMessage.Length > 35 ? 13
+			: 15;
 		StatusLabel.AddThemeFontSizeOverride("font_size", fontSize);
 	}
 

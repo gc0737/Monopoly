@@ -74,7 +74,56 @@ public partial class GameController : Node
 		// Allow all sibling/child scene nodes to finish _Ready first.
 		Callable.From(InitializeGame).CallDeferred();
 	}
+	private int RollForStartingPlayer(List<Player> players)
+	{
+		if (players.Count <= 1)
+			return 0;
 
+		var candidates = new List<int>();
+
+		for (int i = 0; i < players.Count; i++)
+			candidates.Add(i);
+
+		GD.Print("ROLLING TO DETERMINE STARTING PLAYER");
+
+		while (candidates.Count > 1)
+		{
+			int highestRoll = -1;
+			var winners = new List<int>();
+
+			foreach (int index in candidates)
+			{
+				int die1 = System.Random.Shared.Next(1, 7);
+				int die2 = System.Random.Shared.Next(1, 7);
+				int total = die1 + die2;
+
+				GD.Print(
+					$"{players[index].Name} rolled " +
+					$"{die1} + {die2} = {total}"
+				);
+
+				if (total > highestRoll)
+				{
+					highestRoll = total;
+					winners.Clear();
+				}
+
+				if (total == highestRoll)
+					winners.Add(index);
+			}
+
+			candidates = winners;
+
+			if (candidates.Count > 1)
+				GD.Print("Tie! Rolling again...");
+		}
+
+		int winner = candidates[0];
+
+		GD.Print($"{players[winner].Name} goes first!");
+
+		return winner;
+	}
 	private void InitializeGame()
 	{
 		if (_initialized || _exiting) return;
@@ -84,7 +133,15 @@ public partial class GameController : Node
 			return;
 		}
 		var players = BuildPlayers();
-		_game = new GameManager(players);
+
+		int startingPlayerIndex = 0;
+
+		if (Multiplayer.MultiplayerPeer is not ENetMultiplayerPeer)
+		{
+			startingPlayerIndex = RollForStartingPlayer(players);
+		}
+
+		_game = new GameManager(players, startingPlayerIndex);
 		if (!BoardView.InitializePlayers(_game.Players))
 		{
 			GD.PushError("GameController initialization stopped. Check BoardController token and marker assignments.");

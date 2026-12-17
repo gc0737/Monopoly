@@ -76,11 +76,18 @@ public class GameManager
 	public Player CurrentPlayer => Players.Count == 0 ? null : Players[Math.Clamp(CurrentPlayerIndex, 0, Players.Count - 1)];
 
 	//initializes board, players, dice, card decks and puts the game into the first turns phase
-	public GameManager(List<Player> players)
+	public GameManager(List<Player> players, int startingPlayerIndex = 0)
 	{
 		Board = new Board();
 		Players = players;
 		Dice = new Dice();
+
+		if (startingPlayerIndex >= 0 &&
+			startingPlayerIndex < Players.Count)
+		{
+			CurrentPlayerIndex = startingPlayerIndex;
+		}
+
 		InitializeDecks();
 		StartTurn();
 	}

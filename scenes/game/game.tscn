@@ -1210,12 +1210,6 @@ theme_override_font_sizes/font_size = 40
 
 [node name="Buttons" type="Node" parent="." unique_id=101024413]
 
-[node name="Auction" parent="Buttons" unique_id=187268825 instance=ExtResource("6_5v6r0")]
-offset_left = 19.0
-offset_top = 540.0
-offset_right = 259.0
-offset_bottom = 604.0
-
 [node name="Sell" parent="Buttons" unique_id=2092593007 instance=ExtResource("9_3xj4h")]
 offset_left = 20.0
 offset_top = 394.0
@@ -1417,7 +1411,7 @@ BuyPropertyModal = NodePath("../GameUI/BuyPropertyModal")
 JailChoiceModal = NodePath("../JailChoiceModal")
 AuctionModal = NodePath("../AuctionModal")
 BuyPropertyButton = NodePath("../GameUI/BuyPropertyModal/VBoxContainer/Buy")
-DeclinePropertyButton = NodePath("../GameUI/BuyPropertyModal/VBoxContainer/decline")
+DeclinePropertyButton = NodePath("../GameUI/BuyPropertyModal/VBoxContainer/Auction")
 PayBailButton = NodePath("../Buttons/pay_bail")
 UseJailCardButton = NodePath("../Buttons/use_jail_card")
 RollForDoublesButton = NodePath("../Buttons/roll_for_doubles")
@@ -1485,9 +1479,13 @@ expand_mode = 1
 stretch_mode = 5
 
 [node name="decline" parent="GameUI/BuyPropertyModal/VBoxContainer" unique_id=1425826909 instance=ExtResource("25_gsju6")]
+visible = false
 layout_mode = 2
 
 [node name="Buy" parent="GameUI/BuyPropertyModal/VBoxContainer" unique_id=1066680588 instance=ExtResource("11_uyinl")]
+layout_mode = 2
+
+[node name="Auction" parent="GameUI/BuyPropertyModal/VBoxContainer" unique_id=187268825 instance=ExtResource("6_5v6r0")]
 layout_mode = 2
 
 [node name="DiceOneResultLabel" type="Label" parent="GameUI" unique_id=464610580]

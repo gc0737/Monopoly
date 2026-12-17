@@ -1175,18 +1175,6 @@ offset_bottom = 48.0
 
 [node name="Buttons" type="Node" parent="." unique_id=101024413]
 
-[node name="Pass" parent="Buttons" unique_id=858086788 instance=ExtResource("6_7dxef")]
-offset_left = -408.0
-offset_top = 224.0
-offset_right = -168.0
-offset_bottom = 288.0
-
-[node name="confirm" parent="Buttons" unique_id=1736261530 instance=ExtResource("7_1s0gc")]
-offset_left = -408.0
-offset_top = 80.0
-offset_right = -168.0
-offset_bottom = 144.0
-
 [node name="Auction" parent="Buttons" unique_id=187268825 instance=ExtResource("6_5v6r0")]
 offset_left = 19.0
 offset_top = 540.0
@@ -1395,10 +1383,10 @@ UseJailCardButton = NodePath("../Buttons/use_jail_card")
 RollForDoublesButton = NodePath("../Buttons/roll_for_doubles")
 PendingPropertyLabel = NodePath("../GameUI/BuyPropertyModal/VBoxContainer/PendingPropertyLabel")
 PropertyCardImage = NodePath("../GameUI/BuyPropertyModal/VBoxContainer/PropertyCardImage")
-AuctionPassButton = NodePath("../Buttons/Pass")
-AuctionConfirmButton = NodePath("../Buttons/confirm")
-AuctionWinnerSelect = NodePath("../AuctionModal/AuctionWinnerSelect")
-AuctionBidInput = NodePath("../AuctionModal/AuctionBidInput")
+AuctionPassButton = NodePath("../AuctionModal/VBoxContainer/Pass")
+AuctionConfirmButton = NodePath("../AuctionModal/VBoxContainer/confirm")
+AuctionWinnerSelect = NodePath("../AuctionModal/VBoxContainer/AuctionWinnerSelect")
+AuctionBidInput = NodePath("../AuctionModal/VBoxContainer/AuctionBidInput")
 PropertySelect = NodePath("../HBoxContainer/PropertySelect")
 BuildHouseButton = NodePath("../Buttons/build_house")
 SellHouseButton = NodePath("../Buttons/sell_house")
@@ -1505,12 +1493,21 @@ visible = false
 offset_right = 40.0
 offset_bottom = 40.0
 
-[node name="AuctionWinnerSelect" type="OptionButton" parent="AuctionModal" unique_id=5927490]
+[node name="VBoxContainer" type="VBoxContainer" parent="AuctionModal" unique_id=589032447]
+layout_mode = 2
+
+[node name="AuctionWinnerSelect" type="OptionButton" parent="AuctionModal/VBoxContainer" unique_id=5927490]
 visible = false
 layout_mode = 2
 
-[node name="AuctionBidInput" type="SpinBox" parent="AuctionModal" unique_id=1215440528]
+[node name="AuctionBidInput" type="SpinBox" parent="AuctionModal/VBoxContainer" unique_id=1215440528]
 visible = false
+layout_mode = 2
+
+[node name="confirm" parent="AuctionModal/VBoxContainer" unique_id=1736261530 instance=ExtResource("7_1s0gc")]
+layout_mode = 2
+
+[node name="Pass" parent="AuctionModal/VBoxContainer" unique_id=858086788 instance=ExtResource("6_7dxef")]
 layout_mode = 2
 
 [editable path="GameplayUI"]

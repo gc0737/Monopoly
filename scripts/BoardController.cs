@@ -159,7 +159,7 @@ public partial class BoardController : Node2D
 			SetPlayerMoney(player.Id, player.Money);
 		}
 		for (int i = 0; i < MoneyLabels.Count; i++)
-			if (MoneyLabels[i] != null) MoneyLabels[i].Visible = i < players.Count;
+			if (MoneyLabels[i] != null) MoneyLabels[i].Visible = false;
 		return true;
 	}
 

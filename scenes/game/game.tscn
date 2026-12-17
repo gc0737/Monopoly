@@ -1516,7 +1516,6 @@ theme_override_font_sizes/font_size = 24
 horizontal_alignment = 1
 
 [node name="Status" type="Label" parent="GameUI" unique_id=751775197]
-visible = false
 custom_maximum_size = Vector2(200, 200)
 offset_left = 13.0
 offset_top = 329.0

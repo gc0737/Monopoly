@@ -1423,9 +1423,9 @@ JailChoiceModal = NodePath("../JailChoiceModal")
 AuctionModal = NodePath("../AuctionModal")
 BuyPropertyButton = NodePath("../GameUI/BuyPropertyModal/VBoxContainer/Buy")
 DeclinePropertyButton = NodePath("../GameUI/BuyPropertyModal/VBoxContainer/Auction")
-PayBailButton = NodePath("../Buttons/pay_bail")
-UseJailCardButton = NodePath("../Buttons/use_jail_card")
-RollForDoublesButton = NodePath("../Buttons/roll_for_doubles")
+PayBailButton = NodePath("../JailChoiceModal/VBoxContainer/PayBailButton")
+UseJailCardButton = NodePath("../JailChoiceModal/VBoxContainer/UseJailCardButton")
+RollForDoublesButton = NodePath("../JailChoiceModal/VBoxContainer/RollForDoublesButton")
 PendingPropertyLabel = NodePath("../GameUI/BuyPropertyModal/VBoxContainer/PendingPropertyLabel")
 PropertyCardImage = NodePath("../GameUI/BuyPropertyModal/VBoxContainer/PropertyCardImage")
 AuctionPassButton = NodePath("../AuctionModal/VBoxContainer/Pass")
@@ -1537,11 +1537,6 @@ visible = false
 offset_right = 40.0
 offset_bottom = 40.0
 
-[node name="JailChoiceModal" type="PanelContainer" parent="." unique_id=85604580]
-visible = false
-offset_right = 40.0
-offset_bottom = 40.0
-
 [node name="AuctionModal" type="PanelContainer" parent="." unique_id=1616466239]
 visible = false
 offset_right = 40.0
@@ -1563,5 +1558,39 @@ layout_mode = 2
 
 [node name="Pass" parent="AuctionModal/VBoxContainer" unique_id=858086788 instance=ExtResource("6_7dxef")]
 layout_mode = 2
+
+[node name="JailChoiceModal" type="PanelContainer" parent="." unique_id=85604580]
+visible = false
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 500.0
+offset_top = 300.0
+offset_right = 778.0
+offset_bottom = 428.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Panel" type="Panel" parent="JailChoiceModal" unique_id=1348575720]
+layout_mode = 2
+
+[node name="VBoxContainer" type="VBoxContainer" parent="JailChoiceModal" unique_id=2048085632]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="JailChoiceModal/VBoxContainer" unique_id=2109097639]
+layout_mode = 2
+text = "You are in Jail. Choose how to leave:"
+
+[node name="RollForDoublesButton" type="Button" parent="JailChoiceModal/VBoxContainer" unique_id=21639506]
+layout_mode = 2
+text = "Roll for Doubles"
+
+[node name="PayBailButton" type="Button" parent="JailChoiceModal/VBoxContainer" unique_id=1162429898]
+layout_mode = 2
+text = "Pay my Bail"
+
+[node name="UseJailCardButton" type="Button" parent="JailChoiceModal/VBoxContainer" unique_id=799420758]
+layout_mode = 2
+text = "Use Get Out of Jail Free Card"
 
 [editable path="GameplayUI"]

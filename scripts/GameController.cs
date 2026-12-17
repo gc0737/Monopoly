@@ -752,6 +752,18 @@ public partial class GameController : Node
 
 			modal.ZIndex = 100;
 		}
+
+		if (human &&
+			phase == TurnPhase.AwaitingJailChoice &&
+			JailChoiceModal is Control jailModal)
+		{
+			jailModal.Size = new Vector2(360, 220);
+
+			jailModal.Position =
+				(jailModal.GetViewportRect().Size - jailModal.Size) / 2;
+
+			jailModal.ZIndex = 100;
+		}
 		bool propertyChoice = human && phase == TurnPhase.AwaitingPropertyDecision;
 		RefreshPropertyCard(propertyChoice);
 		bool jailChoice = human && phase == TurnPhase.AwaitingJailChoice;

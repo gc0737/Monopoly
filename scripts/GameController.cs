@@ -74,8 +74,13 @@ public partial class GameController : Node
 		// Allow all sibling/child scene nodes to finish _Ready first.
 		Callable.From(InitializeGame).CallDeferred();
 	}
+	private readonly List<string> _startingRollResults = new();
+	private bool _startingRollDialogOpen = false;
+
 	private int RollForStartingPlayer(List<Player> players)
 	{
+		_startingRollResults.Clear();
+
 		if (players.Count <= 1)
 			return 0;
 
@@ -97,10 +102,12 @@ public partial class GameController : Node
 				int die2 = System.Random.Shared.Next(1, 7);
 				int total = die1 + die2;
 
-				GD.Print(
-					$"{players[index].Name} rolled " +
-					$"{die1} + {die2} = {total}"
-				);
+				string result =
+					$"{players[index].Name}: " +
+					$"{die1} + {die2} = {total}";
+
+				_startingRollResults.Add(result);
+				GD.Print(result);
 
 				if (total > highestRoll)
 				{
@@ -115,23 +122,57 @@ public partial class GameController : Node
 			candidates = winners;
 
 			if (candidates.Count > 1)
+			{
+				_startingRollResults.Add("\nTie! Rolling again...");
 				GD.Print("Tie! Rolling again...");
+			}
 		}
 
 		int winner = candidates[0];
+
+		_startingRollResults.Add(
+			$"\n{players[winner].Name} goes first!"
+		);
 
 		GD.Print($"{players[winner].Name} goes first!");
 
 		return winner;
 	}
-	private void InitializeGame()
+
+	private async Task ShowStartingRollResults()
 	{
-		if (_initialized || _exiting) return;
+		var dialog = new AcceptDialog();
+
+		dialog.Title = "Roll for First Turn";
+		dialog.DialogText = string.Join("\n", _startingRollResults);
+
+		AddChild(dialog);
+
+		dialog.GetOkButton().Text = "Continue";
+
+		var completion = new TaskCompletionSource<bool>();
+
+		dialog.Confirmed += () => completion.TrySetResult(true);
+		dialog.Canceled += () => completion.TrySetResult(true);
+
+		dialog.PopupCentered(new Vector2I(460, 320));
+
+		await completion.Task;
+
+		dialog.QueueFree();
+	}
+
+	private async void InitializeGame()
+	{
+		if (_initialized || _exiting || _startingRollDialogOpen)
+			return;
+
 		if (BoardView == null)
 		{
 			GD.PushError("Assign BoardView on GameController in the Inspector.");
 			return;
 		}
+
 		var players = BuildPlayers();
 
 		int startingPlayerIndex = 0;
@@ -139,9 +180,19 @@ public partial class GameController : Node
 		if (Multiplayer.MultiplayerPeer is not ENetMultiplayerPeer)
 		{
 			startingPlayerIndex = RollForStartingPlayer(players);
+
+			_startingRollDialogOpen = true;
+
+			await ShowStartingRollResults();
+
+			_startingRollDialogOpen = false;
+
+			if (_exiting)
+				return;
 		}
 
 		_game = new GameManager(players, startingPlayerIndex);
+
 		if (!BoardView.InitializePlayers(_game.Players))
 		{
 			GD.PushError("GameController initialization stopped. Check BoardController token and marker assignments.");

@@ -1377,8 +1377,8 @@ PendingPropertyLabel = NodePath("../GameUI/BuyPropertyModal/VBoxContainer/Pendin
 PropertyCardImage = NodePath("../GameUI/BuyPropertyModal/VBoxContainer/PropertyCardImage")
 AuctionPassButton = NodePath("../AuctionModal/VBoxContainer/Pass")
 AuctionConfirmButton = NodePath("../AuctionModal/VBoxContainer/confirm")
-AuctionWinnerSelect = NodePath("../AuctionModal/AuctionWinnerSelect")
-AuctionBidInput = NodePath("../AuctionModal/AuctionBidInput")
+AuctionWinnerSelect = NodePath("../AuctionModal/VBoxContainer/AuctionWinnerSelect")
+AuctionBidInput = NodePath("../AuctionModal/VBoxContainer/AuctionBidInput")
 PropertySelect = NodePath("../HBoxContainer/PropertySelect")
 BuildHouseButton = NodePath("../Buttons/build_house")
 SellHouseButton = NodePath("../Buttons/sell_house")
@@ -1473,15 +1473,15 @@ visible = false
 offset_right = 40.0
 offset_bottom = 40.0
 
-[node name="AuctionWinnerSelect" type="OptionButton" parent="AuctionModal" unique_id=5927490]
-visible = false
-layout_mode = 2
-
-[node name="AuctionBidInput" type="SpinBox" parent="AuctionModal" unique_id=1215440528]
-visible = false
-layout_mode = 2
-
 [node name="VBoxContainer" type="VBoxContainer" parent="AuctionModal" unique_id=589032447]
+layout_mode = 2
+
+[node name="AuctionWinnerSelect" type="OptionButton" parent="AuctionModal/VBoxContainer" unique_id=5927490]
+visible = false
+layout_mode = 2
+
+[node name="AuctionBidInput" type="SpinBox" parent="AuctionModal/VBoxContainer" unique_id=1215440528]
+visible = false
 layout_mode = 2
 
 [node name="confirm" parent="AuctionModal/VBoxContainer" unique_id=1736261530 instance=ExtResource("7_1s0gc")]

@@ -575,6 +575,27 @@ public partial class GameController : Node
 				(auctionModal.GetViewportRect().Size - auctionModal.Size) / 2;
 
 			auctionModal.ZIndex = 100;
+			AuctionWinnerSelect?.Show();
+			AuctionBidInput?.Show();
+
+			var auctionContent = auctionModal.GetNodeOrNull<VBoxContainer>(
+	"VBoxContainer"
+);
+
+			if (auctionContent != null)
+			{
+				auctionContent.SetAnchorsAndOffsetsPreset(
+					Control.LayoutPreset.FullRect
+				);
+
+				auctionContent.OffsetLeft = 15;
+				auctionContent.OffsetTop = 15;
+				auctionContent.OffsetRight = -15;
+				auctionContent.OffsetBottom = -15;
+
+				auctionContent.AddThemeConstantOverride("separation", 10);
+				auctionContent.Show();
+			}
 		}
 		if (human &&
 			phase == TurnPhase.AwaitingPropertyDecision &&

@@ -1324,7 +1324,7 @@ position = Vector2(942, 659)
 [node name="BoardController" type="Node2D" parent="." unique_id=1147804255 node_paths=PackedStringArray("BoardSpaceMarkers", "GO", "TopLeft", "TopRight", "BottomRight", "Tokens", "DiceOne", "DiceTwo")]
 position = Vector2(332, 253)
 script = ExtResource("20_pg2xm")
-BoardSpaceMarkers = [NodePath("../Board/SpaceMarkers")]
+BoardSpaceMarkers = [NodePath("../Board/SpaceMarkers/Marker0"), NodePath("../Board/SpaceMarkers/Marker1"), NodePath("../Board/SpaceMarkers/Marker2"), NodePath("../Board/SpaceMarkers/Marker3"), NodePath("../Board/SpaceMarkers/Marker4"), NodePath("../Board/SpaceMarkers/Marker5"), NodePath("../Board/SpaceMarkers/Marker6"), NodePath("../Board/SpaceMarkers/Marker7"), NodePath("../Board/SpaceMarkers/Marker8"), NodePath("../Board/SpaceMarkers/Marker9"), NodePath("../Board/SpaceMarkers/Marker10"), NodePath("../Board/SpaceMarkers/Marker11"), NodePath("../Board/SpaceMarkers/Marker12"), NodePath("../Board/SpaceMarkers/Marker13"), NodePath("../Board/SpaceMarkers/Marker14"), NodePath("../Board/SpaceMarkers/Marker15"), NodePath("../Board/SpaceMarkers/Marker16"), NodePath("../Board/SpaceMarkers/Marker17"), NodePath("../Board/SpaceMarkers/Marker18"), NodePath("../Board/SpaceMarkers/Marker19"), NodePath("../Board/SpaceMarkers/Marker20"), NodePath("../Board/SpaceMarkers/Marker21"), NodePath("../Board/SpaceMarkers/Marker22"), NodePath("../Board/SpaceMarkers/Marker23"), NodePath("../Board/SpaceMarkers/Marker24"), NodePath("../Board/SpaceMarkers/Marker25"), NodePath("../Board/SpaceMarkers/Marker26"), NodePath("../Board/SpaceMarkers/Marker27"), NodePath("../Board/SpaceMarkers/Marker28"), NodePath("../Board/SpaceMarkers/Marker29"), NodePath("../Board/SpaceMarkers/Marker30"), NodePath("../Board/SpaceMarkers/Marker31"), NodePath("../Board/SpaceMarkers/Marker32"), NodePath("../Board/SpaceMarkers/Marker33"), NodePath("../Board/SpaceMarkers/Marker34"), NodePath("../Board/SpaceMarkers/Marker35"), NodePath("../Board/SpaceMarkers/Marker36"), NodePath("../Board/SpaceMarkers/Marker37"), NodePath("../Board/SpaceMarkers/Marker38"), NodePath("../Board/SpaceMarkers/Marker39")]
 GO = NodePath("../BoardCorners/GO")
 TopLeft = NodePath("../BoardCorners/TopLeft")
 TopRight = NodePath("../BoardCorners/TopRight")
@@ -1441,6 +1441,14 @@ layout_mode = 2
 
 [node name="Buy" parent="GameUI/BuyPropertyModal/VBoxContainer" unique_id=1066680588 instance=ExtResource("11_uyinl")]
 layout_mode = 2
+
+[node name="DiceOneResultLabel" type="Label" parent="GameUI" unique_id=464610580]
+offset_right = 40.0
+offset_bottom = 23.0
+
+[node name="DiceTwoResultLabel" type="Label" parent="GameUI" unique_id=1039562698]
+offset_right = 40.0
+offset_bottom = 23.0
 
 [node name="HBoxContainer" type="HBoxContainer" parent="." unique_id=1280421538]
 offset_right = 40.0

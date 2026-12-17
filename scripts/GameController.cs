@@ -471,6 +471,15 @@ public partial class GameController : Node
 
 		string file = key switch
 		{
+			// Brown properties
+			"balticave" => "brown/Baltic_ave.png",
+			"mediterraneanave" => "brown/Mediterranean_Ave.png",
+
+			// Pink properties
+			"statesave" or "stateave" => "pink/state_ave.png",
+			"stcharlesplace" or "saintcharlesplace" =>
+				"pink/st_charles_place.png",
+			"virginiaave" => "pink/virginia_ave.png",
 			"boardwalk" => "dark blue/boardwalk.png",
 			"parkplace" => "dark blue/park_place.png",
 

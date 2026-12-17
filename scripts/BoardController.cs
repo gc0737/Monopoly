@@ -207,7 +207,14 @@ public partial class BoardController : Node2D
 
 	public void ShowStatus(string message)
 	{
-		if (StatusLabel != null) StatusLabel.Text = message;
+		if (StatusLabel == null) return;
+
+		string safeMessage = message ?? "";
+		StatusLabel.Text = safeMessage;
+		StatusLabel.AutowrapMode = TextServer.AutowrapMode.WordSmart;
+
+		int fontSize = safeMessage.Length > 45 ? 18 : 24;
+		StatusLabel.AddThemeFontSizeOverride("font_size", fontSize);
 	}
 
 	// A normal roll or a movement card arrives with its actual signed step count.

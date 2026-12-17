@@ -70,6 +70,7 @@
 
 [sub_resource type="SystemFont" id="SystemFont_g2bdr"]
 font_names = PackedStringArray("Consolas")
+subpixel_positioning = 0
 
 [node name="Game" type="Node2D" unique_id=2078789937]
 
@@ -1505,11 +1506,14 @@ theme_override_font_sizes/font_size = 24
 horizontal_alignment = 1
 
 [node name="Status" type="Label" parent="GameUI" unique_id=751775197]
+visible = false
+custom_maximum_size = Vector2(200, 200)
 offset_left = 13.0
 offset_top = 329.0
 offset_right = 270.0
 offset_bottom = 385.0
 theme_override_fonts/font = SubResource("SystemFont_g2bdr")
+autowrap_mode = 3
 
 [node name="HBoxContainer" type="HBoxContainer" parent="." unique_id=1280421538]
 offset_right = 40.0

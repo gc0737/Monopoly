@@ -258,17 +258,23 @@ public partial class BoardController : Node2D
 		}
 		if (CardImage != null)
 		{
-			var descriptions = chance ? ChanceCardDescriptions : CommunityCardDescriptions;
-			var textures = chance ? ChanceCardTextures : CommunityCardTextures;
-			CardImage.Texture = null;
-			for (int i = 0; i < descriptions.Count && i < textures.Count; i++)
+			Texture2D resolved = ResolveCardTexture(deckType, description);
+
+			if (resolved == null)
 			{
-				if (descriptions[i] == description)
+				var descriptions = chance ? ChanceCardDescriptions : CommunityCardDescriptions;
+				var textures = chance ? ChanceCardTextures : CommunityCardTextures;
+				for (int i = 0; i < descriptions.Count && i < textures.Count; i++)
 				{
-					CardImage.Texture = textures[i];
-					break;
+					if (descriptions[i] == description)
+					{
+						resolved = textures[i];
+						break;
+					}
 				}
 			}
+
+			CardImage.Texture = resolved;
 			CardImage.Visible = CardImage.Texture != null;
 		}
 		ChancePopup.Title = title;
@@ -286,6 +292,58 @@ public partial class BoardController : Node2D
 		}
 	}
 
+	private Texture2D ResolveCardTexture(DeckType deckType, string description)
+	{
+		string path = deckType == DeckType.Chance
+			? description switch
+		{
+			"Advance to GO (Collect $200)" => "res://assets/cards/chance cards/cards/advance_to_go.png",
+			"Advance to Illinois Avenue" => "res://assets/cards/chance cards/cards/advance_to_illinois_ave.png",
+			"Advance to St. Charles Place" => "res://assets/cards/chance cards/cards/st_charles_place.png",
+			"Advance to Boardwalk" => "res://assets/cards/chance cards/cards/advance_to_boardwalk.png",
+			"Take a trip to Reading Railroad" => "res://assets/cards/chance cards/cards/reading_railroad_pass_go.png",
+			"Advance to nearest Railroad (Pay 2x rent)" => "res://assets/cards/chance cards/cards/nearest_railroad2.png",
+			"Advance to nearest Railroad" => "res://assets/cards/chance cards/cards/railroad_buy_or_pay.png",
+			"Advance to nearest Utility (Roll & pay 10x if owned)" => "res://assets/cards/chance cards/cards/nearest_utility.png",
+			"Go Back 3 Spaces" => "res://assets/cards/chance cards/cards/back_three_spaces.png",
+			"Go directly to Jail" => "res://assets/cards/chance cards/cards/jail.png",
+			"Get Out of Jail Free" => "res://assets/cards/chance cards/cards/get_out_of_jail.png",
+			"Bank pays you dividend of $50" => "res://assets/cards/chance cards/cards/bank_pays_you.png",
+			"Your building loan matures. Collect $150" => "res://assets/cards/chance cards/cards/bulding_and_loan_matures.png",
+			"Pay poor tax of $15" => "res://assets/cards/chance cards/cards/poor_tax.png",
+			"You have been elected Chairman of the Board. Pay each player $50" => "res://assets/cards/chance cards/cards/pay_each_player_50.png",
+			"General Repairs: $25/house, $100/hotel" => "res://assets/cards/chance cards/cards/general_repairs.png",
+			_ => ""
+		}
+		: description switch
+		{
+			"Advance to GO (Collect $200)" => "res://assets/cards/community cards/cards/advance_to_go.png",
+			"Bank error in your favor. Collect $200" => "res://assets/cards/community cards/cards/bank_error.png",
+			"Doctor's fee. Pay $50" => "res://assets/cards/community cards/cards/doctor_fee.png",
+			"From sale of stock you get $45" => "res://assets/cards/community cards/cards/sale_of_stock2.png",
+			"Get Out of Jail Free" => "res://assets/cards/community cards/cards/get_out_of_jail.png",
+			"Go directly to Jail" => "res://assets/cards/community cards/cards/go_to_jail.png",
+			"Collect $50 from every player (Grand Opera Night)" => "res://assets/cards/community cards/cards/grand_opera.png",
+			"Holiday fund matures. Receive $100" => "res://assets/cards/community cards/cards/xmas_fund.png",
+			"Income tax refund. Collect $20" => "res://assets/cards/community cards/cards/tax_refund.png",
+			"You get $45" => "res://assets/cards/community cards/cards/sale_of_stock.png",
+			"Life insurance matures. Collect $100" => "res://assets/cards/community cards/cards/life_insurance.png",
+			"Pay hospital fees of $100" => "res://assets/cards/community cards/cards/pay_hospital_bill.png",
+			"Receive $25 consultancy fee" => "res://assets/cards/community cards/cards/recieve_for_services_25.png",
+			"Street repairs: $40/house, $115/hotel" => "res://assets/cards/community cards/cards/street_repairs.png",
+			"You have won second prize in a beauty contest. Collect $10" => "res://assets/cards/community cards/cards/beauty_contest_10.png",
+			"You inherit $100" => "res://assets/cards/community cards/cards/you_inherit.png",
+			_ => ""
+		};
+
+		if (string.IsNullOrEmpty(path))
+			return null;
+
+		bool exists = ResourceLoader.Exists(path);
+		GD.Print($"[CardDebug] deck={deckType}, desc='{description}', path='{path}', exists={exists}");
+
+		return exists ? GD.Load<Texture2D>(path) : null;
+	}
 	// Animate the actual visible sprites, not just their parent nodes.
 	// GameManager supplies the final dice values; random faces are visual only.
 	public async Task AnimateDice(int die1, int die2)

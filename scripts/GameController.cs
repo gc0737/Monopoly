@@ -185,6 +185,7 @@ public partial class GameController : Node
 
 		_initialized = true;
 		RefreshTurnUI();
+		BoardView.RefreshPlayerStats(_game.CurrentPlayer);
 		GD.Print("GameController and BoardController connected.");
 	}
 
@@ -434,6 +435,7 @@ public partial class GameController : Node
 		{
 			action();
 			BoardView.RefreshBuildings(_game.Board);
+			BoardView.RefreshPlayerStats(_game.CurrentPlayer);
 			while (_visualQueue.Count > 0 && !_exiting)
 			{
 				Func<Task> next = _visualQueue.Dequeue();

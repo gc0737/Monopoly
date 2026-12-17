@@ -1,6 +1,7 @@
 using Godot;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading.Tasks;
 
 // Visual controller only. Never rolls the actual dice or changes game rules.
@@ -37,6 +38,10 @@ public partial class BoardController : Node2D
 	[Export] public Godot.Collections.Array<string> CommunityCardDescriptions = new();
 	[Export] public Godot.Collections.Array<Texture2D> CommunityCardTextures = new();
 
+	[Export] public Label AmountLabel;
+	[Export] public Label HousesLabel;
+	[Export] public Label HotelsLabel;
+	[Export] public Label PropertiesLabel;
 	private readonly RandomNumberGenerator _random = new();
 	private readonly Dictionary<string, int> _slots = new();
 	private readonly Dictionary<string, int> _visualPositions = new();
@@ -168,6 +173,28 @@ public partial class BoardController : Node2D
 		if (_slots.TryGetValue(playerId, out int slot) &&
 			slot < MoneyLabels.Count && MoneyLabels[slot] != null)
 			MoneyLabels[slot].Text = $"${balance}";
+	}
+
+	public void RefreshPlayerStats(Player player)
+	{
+		if (player == null) return;
+
+		int houses = player.Properties.Where(p => p.Houses < 5).Sum(p => p.Houses);
+		int hotels = player.Properties.Count(p => p.Houses == 5);
+		int props = player.Properties.Count;
+
+		if (AmountLabel != null)
+		{
+			string amountText = $"${player.Money}";
+			AmountLabel.Text = amountText;
+
+			//shrink font size when text length exceeds 5 characters (i.e., "$10000" or larger)
+			int fontSize = amountText.Length > 5 ? 60 : 40;
+			AmountLabel.AddThemeFontSizeOverride("font_size", fontSize);
+		}
+		if (HousesLabel != null) HousesLabel.Text = $"{houses}";
+		if (HotelsLabel != null) HotelsLabel.Text = $"{hotels}";
+		if (PropertiesLabel != null) PropertiesLabel.Text = $"{props}";
 	}
 
 	public void RemovePlayerToken(string playerId)

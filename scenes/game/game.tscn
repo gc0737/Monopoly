@@ -68,6 +68,9 @@
 [ext_resource type="Texture2D" uid="uid://tnjmh3p8uldw" path="res://assets/cards/community cards/cards/xmas_fund.png" id="52_al1mh"]
 [ext_resource type="Texture2D" uid="uid://basp1t57col5f" path="res://assets/cards/community cards/cards/you_inherit.png" id="53_qtnwx"]
 
+[sub_resource type="SystemFont" id="SystemFont_g2bdr"]
+font_names = PackedStringArray("Consolas")
+
 [node name="Game" type="Node2D" unique_id=2078789937]
 
 [node name="table" parent="." unique_id=1235757336 instance=ExtResource("1_bdhmt")]
@@ -1173,8 +1176,37 @@ offset_left = 8.0
 offset_top = 48.0
 offset_bottom = 48.0
 
-[node name="Amount_num" parent="GameplayUI/Amount_txt" parent_id_path=PackedInt32Array(284897074, 1203242334) index="0" unique_id=875105411]
-theme_override_font_sizes/font_size = 24
+[node name="Amount_txt" parent="GameplayUI" index="1" unique_id=1203242334]
+theme_override_font_sizes/font_size = 40
+
+[node name="Amount_num" parent="GameplayUI/Amount_txt" index="0" unique_id=875105411]
+offset_left = 140.0
+offset_right = 204.0
+theme_override_font_sizes/font_size = 40
+
+[node name="Houses_txt" parent="GameplayUI" index="2" unique_id=1836685979]
+theme_override_font_sizes/font_size = 40
+
+[node name="Houses_num" parent="GameplayUI/Houses_txt" index="0" unique_id=1327657014]
+offset_left = 140.0
+offset_right = 204.0
+theme_override_font_sizes/font_size = 40
+
+[node name="Hotels_txt" parent="GameplayUI" index="3" unique_id=1414884955]
+theme_override_font_sizes/font_size = 40
+
+[node name="Hotels_num" parent="GameplayUI/Hotels_txt" index="0" unique_id=1106913303]
+offset_left = 140.0
+offset_right = 204.0
+theme_override_font_sizes/font_size = 40
+
+[node name="Properties" parent="GameplayUI" index="4" unique_id=1654084112]
+theme_override_font_sizes/font_size = 40
+
+[node name="Properties_num" parent="GameplayUI/Properties" index="0" unique_id=1106076245]
+offset_left = 160.0
+offset_right = 224.0
+theme_override_font_sizes/font_size = 40
 
 [node name="Buttons" type="Node" parent="." unique_id=101024413]
 
@@ -1324,7 +1356,7 @@ position = Vector2(941, 57)
 [node name="BottomRight" type="Marker2D" parent="BoardCorners" unique_id=192789064]
 position = Vector2(942, 659)
 
-[node name="BoardController" type="Node2D" parent="." unique_id=1147804255 node_paths=PackedStringArray("BoardSpaceMarkers", "GO", "TopLeft", "TopRight", "BottomRight", "Tokens", "DiceOne", "DiceTwo", "DiceOneResult", "DiceTwoResult", "RollButton", "StatusLabel", "ChancePopup", "MoneyLabels", "CardImage")]
+[node name="BoardController" type="Node2D" parent="." unique_id=1147804255 node_paths=PackedStringArray("BoardSpaceMarkers", "GO", "TopLeft", "TopRight", "BottomRight", "Tokens", "DiceOne", "DiceTwo", "DiceOneResult", "DiceTwoResult", "RollButton", "StatusLabel", "ChancePopup", "MoneyLabels", "CardImage", "AmountLabel", "HousesLabel", "HotelsLabel", "PropertiesLabel")]
 position = Vector2(332, 253)
 script = ExtResource("20_pg2xm")
 BoardSpaceMarkers = [NodePath("../Board/SpaceMarkers/Marker0"), NodePath("../Board/SpaceMarkers/Marker1"), NodePath("../Board/SpaceMarkers/Marker2"), NodePath("../Board/SpaceMarkers/Marker3"), NodePath("../Board/SpaceMarkers/Marker4"), NodePath("../Board/SpaceMarkers/Marker5"), NodePath("../Board/SpaceMarkers/Marker6"), NodePath("../Board/SpaceMarkers/Marker7"), NodePath("../Board/SpaceMarkers/Marker8"), NodePath("../Board/SpaceMarkers/Marker9"), NodePath("../Board/SpaceMarkers/Marker10"), NodePath("../Board/SpaceMarkers/Marker11"), NodePath("../Board/SpaceMarkers/Marker12"), NodePath("../Board/SpaceMarkers/Marker13"), NodePath("../Board/SpaceMarkers/Marker14"), NodePath("../Board/SpaceMarkers/Marker15"), NodePath("../Board/SpaceMarkers/Marker16"), NodePath("../Board/SpaceMarkers/Marker17"), NodePath("../Board/SpaceMarkers/Marker18"), NodePath("../Board/SpaceMarkers/Marker19"), NodePath("../Board/SpaceMarkers/Marker20"), NodePath("../Board/SpaceMarkers/Marker21"), NodePath("../Board/SpaceMarkers/Marker22"), NodePath("../Board/SpaceMarkers/Marker23"), NodePath("../Board/SpaceMarkers/Marker24"), NodePath("../Board/SpaceMarkers/Marker25"), NodePath("../Board/SpaceMarkers/Marker26"), NodePath("../Board/SpaceMarkers/Marker27"), NodePath("../Board/SpaceMarkers/Marker28"), NodePath("../Board/SpaceMarkers/Marker29"), NodePath("../Board/SpaceMarkers/Marker30"), NodePath("../Board/SpaceMarkers/Marker31"), NodePath("../Board/SpaceMarkers/Marker32"), NodePath("../Board/SpaceMarkers/Marker33"), NodePath("../Board/SpaceMarkers/Marker34"), NodePath("../Board/SpaceMarkers/Marker35"), NodePath("../Board/SpaceMarkers/Marker36"), NodePath("../Board/SpaceMarkers/Marker37"), NodePath("../Board/SpaceMarkers/Marker38"), NodePath("../Board/SpaceMarkers/Marker39")]
@@ -1346,6 +1378,10 @@ ChanceCardDescriptions = Array[String](["Advance to GO (Collect $200)", "Advance
 ChanceCardTextures = Array[Texture2D]([ExtResource("23_twah4"), ExtResource("24_qn4tv"), ExtResource("37_864w3"), ExtResource("22_vbi6r"), ExtResource("36_g2bdr"), ExtResource("35_84b8o"), ExtResource("31_6o42e"), ExtResource("32_rnb85"), ExtResource("25_e3lpd"), ExtResource("30_q8d8h"), ExtResource("29_0bk81"), ExtResource("26_au6n5"), ExtResource("27_tcm0m"), ExtResource("34_1s0gc"), ExtResource("33_7dxef"), ExtResource("28_yy23q")])
 CommunityCardDescriptions = Array[String](["Advance to GO (Collect $200)", "Bank error in your favor. Collect $200", "Doctor's fee. Pay $50", "From sale of stock you get $45", "Get Out of Jail Free", "Go directly to Jail", "Collect $50 from every player (Grand Opera Night)", "Holiday fund matures. Receive $100", "Income tax refund. Collect $20", "From sale of stock you get $45", "Life insurance matures. Collect $100", "Pay hospital fees of $100", "Receive $25 consultancy fee", "Street repairs: $40/house, $115/hotel", "You have won second prize in a beauty contest. Collect $10", "You inherit $100"])
 CommunityCardTextures = Array[Texture2D]([ExtResource("38_5dkr6"), ExtResource("39_bjk8q"), ExtResource("41_tcv87"), ExtResource("48_84k7a"), ExtResource("42_3f8qr"), ExtResource("43_gsju6"), ExtResource("44_yegcf"), ExtResource("52_al1mh"), ExtResource("51_17607"), ExtResource("49_shuhp"), ExtResource("45_0lksv"), ExtResource("46_hqxe5"), ExtResource("47_472nx"), ExtResource("50_ev1tq"), ExtResource("40_bf22m"), ExtResource("53_qtnwx")])
+AmountLabel = NodePath("../GameplayUI/Amount_txt/Amount_num")
+HousesLabel = NodePath("../GameplayUI/Houses_txt/Houses_num")
+HotelsLabel = NodePath("../GameplayUI/Hotels_txt/Hotels_num")
+PropertiesLabel = NodePath("../GameplayUI/Properties/Properties_num")
 
 [node name="ChancePopup" type="AcceptDialog" parent="." unique_id=779367484]
 oversampling_override = 1.0
@@ -1372,7 +1408,7 @@ offset_top = 16.0
 offset_right = -211.0
 offset_bottom = 76.0
 
-[node name="GameController" type="Node2D" parent="." unique_id=541524801 node_paths=PackedStringArray("BoardView", "RollButton", "EndTurnButton", "BuyPropertyModal", "JailChoiceModal", "AuctionModal", "BuyPropertyButton", "DeclinePropertyButton", "PayBailButton", "UseJailCardButton", "RollForDoublesButton", "PendingPropertyLabel", "PropertyCardImage", "SidebarMoneyLabel", "SidebarHousesLabel", "SidebarHotelsLabel", "SidebarPropertiesLabel", "AuctionPassButton", "AuctionConfirmButton", "AuctionWinnerSelect", "AuctionBidInput", "PropertySelect", "BuildHouseButton", "SellHouseButton", "MortgageButton", "UnmortgageButton", "TradeButton")]
+[node name="GameController" type="Node2D" parent="." unique_id=541524801 node_paths=PackedStringArray("BoardView", "RollButton", "EndTurnButton", "BuyPropertyModal", "JailChoiceModal", "AuctionModal", "BuyPropertyButton", "DeclinePropertyButton", "PayBailButton", "UseJailCardButton", "RollForDoublesButton", "PendingPropertyLabel", "PropertyCardImage", "AuctionPassButton", "AuctionConfirmButton", "AuctionWinnerSelect", "AuctionBidInput", "PropertySelect", "BuildHouseButton", "SellHouseButton", "MortgageButton", "UnmortgageButton", "TradeButton")]
 script = ExtResource("24_1iff4")
 BoardView = NodePath("../BoardController")
 RollButton = NodePath("../Buttons/RollButton")
@@ -1387,10 +1423,6 @@ UseJailCardButton = NodePath("../Buttons/use_jail_card")
 RollForDoublesButton = NodePath("../Buttons/roll_for_doubles")
 PendingPropertyLabel = NodePath("../GameUI/BuyPropertyModal/VBoxContainer/PendingPropertyLabel")
 PropertyCardImage = NodePath("../GameUI/BuyPropertyModal/VBoxContainer/PropertyCardImage")
-SidebarMoneyLabel = NodePath("../GameplayUI/Amount_txt/Amount_num")
-SidebarHousesLabel = NodePath("../GameplayUI/Houses_txt/Houses_num")
-SidebarHotelsLabel = NodePath("../GameplayUI/Hotels_txt/Hotels_num")
-SidebarPropertiesLabel = NodePath("../GameplayUI/Properties/Properties_num")
 AuctionPassButton = NodePath("../AuctionModal/VBoxContainer/Pass")
 AuctionConfirmButton = NodePath("../AuctionModal/VBoxContainer/confirm")
 AuctionWinnerSelect = NodePath("../AuctionModal/VBoxContainer/AuctionWinnerSelect")
@@ -1475,8 +1507,11 @@ theme_override_font_sizes/font_size = 24
 horizontal_alignment = 1
 
 [node name="Status" type="Label" parent="GameUI" unique_id=751775197]
-offset_right = 40.0
-offset_bottom = 23.0
+offset_left = 13.0
+offset_top = 329.0
+offset_right = 270.0
+offset_bottom = 385.0
+theme_override_fonts/font = SubResource("SystemFont_g2bdr")
 
 [node name="HBoxContainer" type="HBoxContainer" parent="." unique_id=1280421538]
 offset_right = 40.0

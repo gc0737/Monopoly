@@ -33,6 +33,10 @@ public partial class GameController : Node
 	[Export] public Button RollForDoublesButton;
 	[Export] public Label PendingPropertyLabel;
 	[Export] public TextureRect PropertyCardImage;
+	[Export] public Label SidebarMoneyLabel;
+	[Export] public Label SidebarHousesLabel;
+	[Export] public Label SidebarHotelsLabel;
+	[Export] public Label SidebarPropertiesLabel;
 	[Export] public Button AuctionPassButton;
 	[Export] public Button AuctionConfirmButton;
 	[Export] public OptionButton AuctionWinnerSelect;
@@ -547,6 +551,36 @@ public partial class GameController : Node
 		bool human = GameActive && !_runningAction && !IsCurrentPlayerBot;
 		TurnPhase phase = _game.CurrentPhase;
 		string currentName = _game.CurrentPlayer?.Name ?? "none";
+		if (_game.CurrentPlayer != null)
+		{
+			Player player = _game.CurrentPlayer;
+
+			int houseCount = 0;
+			int hotelCount = 0;
+
+			foreach (PropertyTile property in player.Properties)
+			{
+				if (property.Type != TileType.Property)
+					continue;
+
+				if (property.Houses >= 5)
+					hotelCount++;
+				else
+					houseCount += property.Houses;
+			}
+
+			if (SidebarMoneyLabel != null)
+				SidebarMoneyLabel.Text = $"${player.Money:N0}";
+
+			if (SidebarPropertiesLabel != null)
+				SidebarPropertiesLabel.Text = player.Properties.Count.ToString();
+
+			if (SidebarHousesLabel != null)
+				SidebarHousesLabel.Text = houseCount.ToString();
+
+			if (SidebarHotelsLabel != null)
+				SidebarHotelsLabel.Text = hotelCount.ToString();
+		}
 
 		GD.Print(
 			$"TURN DEBUG | Player: {currentName} | " +

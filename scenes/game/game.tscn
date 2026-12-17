@@ -1173,6 +1173,9 @@ offset_left = 8.0
 offset_top = 48.0
 offset_bottom = 48.0
 
+[node name="Amount_num" parent="GameplayUI/Amount_txt" parent_id_path=PackedInt32Array(284897074, 1203242334) index="0" unique_id=875105411]
+theme_override_font_sizes/font_size = 24
+
 [node name="Buttons" type="Node" parent="." unique_id=101024413]
 
 [node name="Auction" parent="Buttons" unique_id=187268825 instance=ExtResource("6_5v6r0")]
@@ -1360,7 +1363,7 @@ offset_top = 16.0
 offset_right = -211.0
 offset_bottom = 76.0
 
-[node name="GameController" type="Node2D" parent="." unique_id=541524801 node_paths=PackedStringArray("BoardView", "RollButton", "EndTurnButton", "BuyPropertyModal", "JailChoiceModal", "AuctionModal", "BuyPropertyButton", "DeclinePropertyButton", "PayBailButton", "UseJailCardButton", "RollForDoublesButton", "PendingPropertyLabel", "PropertyCardImage", "AuctionPassButton", "AuctionConfirmButton", "AuctionWinnerSelect", "AuctionBidInput", "PropertySelect", "BuildHouseButton", "SellHouseButton", "MortgageButton", "UnmortgageButton", "TradeButton")]
+[node name="GameController" type="Node2D" parent="." unique_id=541524801 node_paths=PackedStringArray("BoardView", "RollButton", "EndTurnButton", "BuyPropertyModal", "JailChoiceModal", "AuctionModal", "BuyPropertyButton", "DeclinePropertyButton", "PayBailButton", "UseJailCardButton", "RollForDoublesButton", "PendingPropertyLabel", "PropertyCardImage", "SidebarMoneyLabel", "SidebarHousesLabel", "SidebarHotelsLabel", "SidebarPropertiesLabel", "AuctionPassButton", "AuctionConfirmButton", "AuctionWinnerSelect", "AuctionBidInput", "PropertySelect", "BuildHouseButton", "SellHouseButton", "MortgageButton", "UnmortgageButton", "TradeButton")]
 script = ExtResource("24_1iff4")
 BoardView = NodePath("../BoardController")
 RollButton = NodePath("../Buttons/RollButton")
@@ -1375,6 +1378,10 @@ UseJailCardButton = NodePath("../Buttons/use_jail_card")
 RollForDoublesButton = NodePath("../Buttons/roll_for_doubles")
 PendingPropertyLabel = NodePath("../GameUI/BuyPropertyModal/VBoxContainer/PendingPropertyLabel")
 PropertyCardImage = NodePath("../GameUI/BuyPropertyModal/VBoxContainer/PropertyCardImage")
+SidebarMoneyLabel = NodePath("../GameplayUI/Amount_txt/Amount_num")
+SidebarHousesLabel = NodePath("../GameplayUI/Houses_txt/Houses_num")
+SidebarHotelsLabel = NodePath("../GameplayUI/Hotels_txt/Hotels_num")
+SidebarPropertiesLabel = NodePath("../GameplayUI/Properties/Properties_num")
 AuctionPassButton = NodePath("../AuctionModal/VBoxContainer/Pass")
 AuctionConfirmButton = NodePath("../AuctionModal/VBoxContainer/confirm")
 AuctionWinnerSelect = NodePath("../AuctionModal/VBoxContainer/AuctionWinnerSelect")

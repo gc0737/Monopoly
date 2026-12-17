@@ -1368,7 +1368,7 @@ RollButton = NodePath("../Buttons/RollButton")
 StatusLabel = NodePath("../GameUI/Status")
 ChancePopup = NodePath("../ChancePopup")
 MoneyLabels = [NodePath("../MoneyUI/PlayerMoneyList/Player1Money"), NodePath("../MoneyUI/PlayerMoneyList/Player2Money"), NodePath("../MoneyUI/PlayerMoneyList/Player3Money"), NodePath("../MoneyUI/PlayerMoneyList/Player4Money")]
-CardImage = NodePath("../GameUI/BuyPropertyModal/VBoxContainer/PropertyCardImage")
+CardImage = NodePath("../ChancePopup/VBoxContainer/CardImage")
 ChanceCardDescriptions = Array[String](["Advance to GO (Collect $200)", "Advance to Illinois Avenue", "Advance to St. Charles Place", "Advance to Boardwalk", "Take a trip to Reading Railroad", "Advance to nearest Railroad (Pay 2x rent)", "Advance to nearest Railroad", "Advance to nearest Utility (Roll & pay 10x if owned)", "Go Back 3 Spaces", "Go directly to Jail", "Get Out of Jail Free", "Bank pays you dividend of $50", "Your building loan matures. Collect $150", "Pay poor tax of $15", "You have been elected Chairman of the Board. Pay each player $50", "General Repairs: $25/house, $100/hotel"])
 ChanceCardTextures = Array[Texture2D]([ExtResource("23_twah4"), ExtResource("24_qn4tv"), ExtResource("37_864w3"), ExtResource("22_vbi6r"), ExtResource("36_g2bdr"), ExtResource("35_84b8o"), ExtResource("31_6o42e"), ExtResource("32_rnb85"), ExtResource("25_e3lpd"), ExtResource("30_q8d8h"), ExtResource("29_0bk81"), ExtResource("26_au6n5"), ExtResource("27_tcm0m"), ExtResource("34_1s0gc"), ExtResource("33_7dxef"), ExtResource("28_yy23q")])
 CommunityCardDescriptions = Array[String](["Advance to GO (Collect $200)", "Bank error in your favor. Collect $200", "Doctor's fee. Pay $50", "From sale of stock you get $45", "Get Out of Jail Free", "Go directly to Jail", "Collect $50 from every player (Grand Opera Night)", "Holiday fund matures. Receive $100", "Income tax refund. Collect $20", "You get $45", "Life insurance matures. Collect $100", "Pay hospital fees of $100", "Receive $25 consultancy fee", "Street repairs: $40/house, $115/hotel", "You have won second prize in a beauty contest. Collect $10", "You inherit $100"])
@@ -1385,15 +1385,25 @@ size = Vector2i(336, 277)
 script = ExtResource("22_1iff4")
 
 [node name="VBoxContainer" type="VBoxContainer" parent="ChancePopup" unique_id=547655728]
-offset_left = 8.0
-offset_top = 8.0
-offset_right = 328.0
-offset_bottom = 228.0
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -168.0
+offset_top = -277.0
+offset_right = -168.0
+offset_bottom = -277.0
+grow_horizontal = 2
+grow_vertical = 0
 
 [node name="CardImage" type="TextureRect" parent="ChancePopup/VBoxContainer" unique_id=782446827]
 visible = false
-custom_minimum_size = Vector2(320, 220)
+custom_minimum_size = Vector2(420, 115)
+custom_maximum_size = Vector2(420, 115)
 layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 8
 expand_mode = 1
 stretch_mode = 5
 

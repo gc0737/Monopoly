@@ -258,27 +258,23 @@ public partial class BoardController : Node2D
 		}
 		if (CardImage != null)
 		{
-			Texture2D resolved = ResolveCardTexture(deckType, description);
+			var descriptions = chance ? ChanceCardDescriptions : CommunityCardDescriptions;
+			var textures = chance ? ChanceCardTextures : CommunityCardTextures;
+			CardImage.Texture = null;
 
-			if (resolved == null)
+			for (int i = 0; i < descriptions.Count && i < textures.Count; i++)
 			{
-				var descriptions = chance ? ChanceCardDescriptions : CommunityCardDescriptions;
-				var textures = chance ? ChanceCardTextures : CommunityCardTextures;
-				for (int i = 0; i < descriptions.Count && i < textures.Count; i++)
+				if (string.Equals(descriptions[i]?.Trim(), description?.Trim(), StringComparison.OrdinalIgnoreCase))
 				{
-					if (descriptions[i] == description)
-					{
-						resolved = textures[i];
-						break;
-					}
+					CardImage.Texture = textures[i];
+					break;
 				}
 			}
 
-			CardImage.Texture = resolved;
 			CardImage.Visible = CardImage.Texture != null;
 		}
 		ChancePopup.Title = title;
-		ChancePopup.DialogText = description;
+		ChancePopup.DialogText = "";
 		ChancePopup.PopupCentered(new Vector2I(520, 220));
 		if (isBot)
 		{
@@ -292,7 +288,7 @@ public partial class BoardController : Node2D
 		}
 	}
 
-	private Texture2D ResolveCardTexture(DeckType deckType, string description)
+	/*private Texture2D ResolveCardTexture(DeckType deckType, string description)
 	{
 		string path = deckType == DeckType.Chance
 			? description switch
@@ -340,10 +336,10 @@ public partial class BoardController : Node2D
 			return null;
 
 		bool exists = ResourceLoader.Exists(path);
-		GD.Print($"[CardDebug] deck={deckType}, desc='{description}', path='{path}', exists={exists}");
+		GD.Print($"[CardImageDebug] cardImgNull={CardImage == null}, texNull={CardImage?.Texture == null}, visible={CardImage?.Visible}, size={CardImage?.Size}, globalPos={CardImage?.GlobalPosition}");
 
 		return exists ? GD.Load<Texture2D>(path) : null;
-	}
+	} */
 	// Animate the actual visible sprites, not just their parent nodes.
 	// GameManager supplies the final dice values; random faces are visual only.
 	public async Task AnimateDice(int die1, int die2)

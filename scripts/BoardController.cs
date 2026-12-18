@@ -42,6 +42,14 @@ public partial class BoardController : Node2D
 	[Export] public Label HousesLabel;
 	[Export] public Label HotelsLabel;
 	[Export] public Label PropertiesLabel;
+	[Export] public TextureRect ChanceDeckNode;
+	[Export] public TextureRect CommunityChestDeckNode;
+	[Export] public Texture2D ChanceNormalTexture;
+	[Export] public Texture2D ChanceOrangeTexture;
+	[Export] public Texture2D CommunityChestNormalTexture;
+	[Export] public Texture2D CommunityChestOrangeTexture;
+	private DeckType? _pendingDeckClickType = null;
+	private bool _deckClicked = false;
 	private readonly RandomNumberGenerator _random = new();
 	private readonly Dictionary<string, int> _slots = new();
 	private readonly Dictionary<string, int> _visualPositions = new();
@@ -53,6 +61,9 @@ public partial class BoardController : Node2D
 		// Only GameController owns the Roll button and keyboard input.
 		if (RollButton != null) RollButton.Disabled = true;
 		if (ChancePopup != null) ChancePopup.Hide();
+		ResetDeckColors();
+		if (ChanceDeckNode != null) ChanceDeckNode.MoveToFront();
+		if (CommunityChestDeckNode != null) CommunityChestDeckNode.MoveToFront();
 	}
 	private bool _singlePlayerTokenConfigured = false;
 	private bool _multiplayerTokensConfigured = false;
@@ -254,9 +265,19 @@ public partial class BoardController : Node2D
 		bool chance = deckType == DeckType.Chance;
 		string title = chance ? "CHANCE" : "COMMUNITY CHEST";
 		ShowStatus(title + ": " + description);
+		SetDeckHighlight(deckType, true);
+		
+		await ToSignal(GetTree().CreateTimer(0.25), SceneTreeTimer.SignalName.Timeout);
+
+		if (!isBot)
+		{
+			ShowStatus("Click the highlighted " + (chance ? "Chance" : "Community Chest") + " deck to draw!");
+			await WaitForDeckClick(deckType);
+		}
 		if (ChancePopup == null)
 		{
 			await ToSignal(GetTree().CreateTimer(Math.Max(0.1, BotCardDisplaySeconds)), SceneTreeTimer.SignalName.Timeout);
+			SetDeckHighlight(deckType, false);
 			return;
 		}
 		if (CardImage != null)
@@ -289,6 +310,7 @@ public partial class BoardController : Node2D
 			while (ChancePopup.Visible)
 				await ToSignal(ChancePopup, Window.SignalName.VisibilityChanged);
 		}
+		SetDeckHighlight(deckType, false);
 	}
 
 	/*private Texture2D ResolveCardTexture(DeckType deckType, string description)
@@ -633,5 +655,83 @@ public partial class BoardController : Node2D
 			if (hotelNode != null)
 				hotelNode.Visible = hasHotel;
 		}
+	}
+
+	private void ResetDeckColors()
+	{
+		if (ChanceDeckNode != null && ChanceNormalTexture != null)
+			ChanceDeckNode.Texture = ChanceNormalTexture;
+		if (CommunityChestDeckNode != null && CommunityChestNormalTexture != null)
+			CommunityChestDeckNode.Texture = CommunityChestNormalTexture;
+	}
+
+	private void SetDeckHighlight(DeckType deckType, bool active)
+	{
+		if (deckType == DeckType.Chance)
+		{
+			if (ChanceDeckNode != null)
+			{
+				Texture2D next = active ? ChanceOrangeTexture : ChanceNormalTexture;
+				if (next != null) ChanceDeckNode.Texture = next;
+				if (active) ChanceDeckNode.MoveToFront();
+			}
+		}
+		else
+		{
+			if (CommunityChestDeckNode != null)
+			{
+				Texture2D next = active ? CommunityChestOrangeTexture : CommunityChestNormalTexture;
+				if (next != null) CommunityChestDeckNode.Texture = next;
+				if (active) CommunityChestDeckNode.MoveToFront();
+			}
+		}
+	}
+
+	private void OnDeckGuiInput(InputEvent @event, DeckType deckType)
+	{
+		if (@event is InputEventMouseButton mouseEvent &&
+			mouseEvent.Pressed &&
+			mouseEvent.ButtonIndex == MouseButton.Left)
+		{
+			GD.Print($"Clicked deck {deckType}. Pending={_pendingDeckClickType}");
+			if (_pendingDeckClickType == deckType)
+			{
+				_deckClicked = true;
+			}
+		}
+	}
+
+	public override void _Input(InputEvent @event)
+	{
+		if (_pendingDeckClickType == null) return;
+
+		if (@event is InputEventMouseButton mouseEvent &&
+			mouseEvent.Pressed &&
+			mouseEvent.ButtonIndex == MouseButton.Left)
+		{
+			TextureRect target = _pendingDeckClickType == DeckType.Chance
+				? ChanceDeckNode
+				: CommunityChestDeckNode;
+
+			if (target != null && target.GetGlobalRect().HasPoint(mouseEvent.GlobalPosition))
+			{
+				GD.Print($"Clicked deck {_pendingDeckClickType} via _Input!");
+				_deckClicked = true;
+				GetViewport().SetInputAsHandled();
+			}
+		}
+	}
+	private async Task WaitForDeckClick(DeckType deckType)
+	{
+		_pendingDeckClickType = deckType;
+		_deckClicked = false;
+
+		while (!_deckClicked)
+		{
+			await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+		}
+
+		_pendingDeckClickType = null;
+		_deckClicked = false;
 	}
 }

@@ -67,6 +67,10 @@
 [ext_resource type="Texture2D" uid="uid://b7y6pllo6mvdv" path="res://assets/cards/community cards/cards/tax_refund.png" id="51_17607"]
 [ext_resource type="Texture2D" uid="uid://tnjmh3p8uldw" path="res://assets/cards/community cards/cards/xmas_fund.png" id="52_al1mh"]
 [ext_resource type="Texture2D" uid="uid://basp1t57col5f" path="res://assets/cards/community cards/cards/you_inherit.png" id="53_qtnwx"]
+[ext_resource type="Texture2D" uid="uid://ca1vml05tybme" path="res://assets/cards/chance cards/btn/chance_card_disabled.png" id="60_864w3"]
+[ext_resource type="Texture2D" uid="uid://b7ek6dvksxjxl" path="res://assets/cards/chance cards/btn/chance_card_0.png" id="61_5dkr6"]
+[ext_resource type="Texture2D" uid="uid://d0oujhpnucij0" path="res://assets/cards/community cards/btn/community_chest_0_disabled.png" id="62_bjk8q"]
+[ext_resource type="Texture2D" uid="uid://sf7khphvuekh" path="res://assets/cards/community cards/btn/community_chest_0.png" id="63_bf22m"]
 
 [sub_resource type="SystemFont" id="SystemFont_g2bdr"]
 font_names = PackedStringArray("Consolas")
@@ -1351,7 +1355,7 @@ position = Vector2(941, 57)
 [node name="BottomRight" type="Marker2D" parent="BoardCorners" unique_id=192789064]
 position = Vector2(942, 659)
 
-[node name="BoardController" type="Node2D" parent="." unique_id=1147804255 node_paths=PackedStringArray("BoardSpaceMarkers", "GO", "TopLeft", "TopRight", "BottomRight", "Tokens", "DiceOne", "DiceTwo", "DiceOneResult", "DiceTwoResult", "RollButton", "StatusLabel", "ChancePopup", "MoneyLabels", "CardImage", "AmountLabel", "HousesLabel", "HotelsLabel", "PropertiesLabel")]
+[node name="BoardController" type="Node2D" parent="." unique_id=1147804255 node_paths=PackedStringArray("BoardSpaceMarkers", "GO", "TopLeft", "TopRight", "BottomRight", "Tokens", "DiceOne", "DiceTwo", "DiceOneResult", "DiceTwoResult", "RollButton", "StatusLabel", "ChancePopup", "MoneyLabels", "CardImage", "AmountLabel", "HousesLabel", "HotelsLabel", "PropertiesLabel", "ChanceDeckNode", "CommunityChestDeckNode")]
 position = Vector2(332, 253)
 script = ExtResource("20_pg2xm")
 BoardSpaceMarkers = [NodePath("../Board/SpaceMarkers/Marker0"), NodePath("../Board/SpaceMarkers/Marker1"), NodePath("../Board/SpaceMarkers/Marker2"), NodePath("../Board/SpaceMarkers/Marker3"), NodePath("../Board/SpaceMarkers/Marker4"), NodePath("../Board/SpaceMarkers/Marker5"), NodePath("../Board/SpaceMarkers/Marker6"), NodePath("../Board/SpaceMarkers/Marker7"), NodePath("../Board/SpaceMarkers/Marker8"), NodePath("../Board/SpaceMarkers/Marker9"), NodePath("../Board/SpaceMarkers/Marker10"), NodePath("../Board/SpaceMarkers/Marker11"), NodePath("../Board/SpaceMarkers/Marker12"), NodePath("../Board/SpaceMarkers/Marker13"), NodePath("../Board/SpaceMarkers/Marker14"), NodePath("../Board/SpaceMarkers/Marker15"), NodePath("../Board/SpaceMarkers/Marker16"), NodePath("../Board/SpaceMarkers/Marker17"), NodePath("../Board/SpaceMarkers/Marker18"), NodePath("../Board/SpaceMarkers/Marker19"), NodePath("../Board/SpaceMarkers/Marker20"), NodePath("../Board/SpaceMarkers/Marker21"), NodePath("../Board/SpaceMarkers/Marker22"), NodePath("../Board/SpaceMarkers/Marker23"), NodePath("../Board/SpaceMarkers/Marker24"), NodePath("../Board/SpaceMarkers/Marker25"), NodePath("../Board/SpaceMarkers/Marker26"), NodePath("../Board/SpaceMarkers/Marker27"), NodePath("../Board/SpaceMarkers/Marker28"), NodePath("../Board/SpaceMarkers/Marker29"), NodePath("../Board/SpaceMarkers/Marker30"), NodePath("../Board/SpaceMarkers/Marker31"), NodePath("../Board/SpaceMarkers/Marker32"), NodePath("../Board/SpaceMarkers/Marker33"), NodePath("../Board/SpaceMarkers/Marker34"), NodePath("../Board/SpaceMarkers/Marker35"), NodePath("../Board/SpaceMarkers/Marker36"), NodePath("../Board/SpaceMarkers/Marker37"), NodePath("../Board/SpaceMarkers/Marker38"), NodePath("../Board/SpaceMarkers/Marker39")]
@@ -1377,6 +1381,12 @@ AmountLabel = NodePath("../GameplayUI/Amount_txt/Amount_num")
 HousesLabel = NodePath("../GameplayUI/Houses_txt/Houses_num")
 HotelsLabel = NodePath("../GameplayUI/Hotels_txt/Hotels_num")
 PropertiesLabel = NodePath("../GameplayUI/Properties/Properties_num")
+ChanceDeckNode = NodePath("../ChanceDeckNode")
+CommunityChestDeckNode = NodePath("../CommunityChestDeckNode")
+ChanceNormalTexture = ExtResource("60_864w3")
+ChanceOrangeTexture = ExtResource("61_5dkr6")
+CommunityChestNormalTexture = ExtResource("62_bjk8q")
+CommunityChestOrangeTexture = ExtResource("63_bf22m")
 
 [node name="ChancePopup" type="AcceptDialog" parent="." unique_id=779367484]
 oversampling_override = 1.0
@@ -1592,5 +1602,23 @@ text = "Pay my Bail"
 [node name="UseJailCardButton" type="Button" parent="JailChoiceModal/VBoxContainer" unique_id=799420758]
 layout_mode = 2
 text = "Use Get Out of Jail Free Card"
+
+[node name="ChanceDeckNode" type="TextureRect" parent="." unique_id=2001760394]
+z_index = 1
+offset_left = 655.0
+offset_top = 134.0
+offset_right = 872.0
+offset_bottom = 235.0
+mouse_filter = 0
+expand_mode = 1
+
+[node name="CommunityChestDeckNode" type="TextureRect" parent="." unique_id=817115731]
+z_index = 1
+offset_left = 407.0
+offset_top = 479.0
+offset_right = 623.0
+offset_bottom = 580.0
+mouse_filter = 0
+expand_mode = 1
 
 [editable path="GameplayUI"]
